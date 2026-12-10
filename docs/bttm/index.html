@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Bttm · 남성 셀렉트 스토어</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F5F5F7;
+      --card-bg: #F8F8FA;
+      --ink: #111111;
+      --sub: #4A4A4D;
+      --muted: #8E8E93;
+      --line: #E5E5EA;
+      --accent: #111111;
+      --accent-ink: #FFFFFF;
+      --red: #E03E2D;
+      --bar-bg: #EAEAEF;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0C0C0D;
+        --surface: #161618;
+        --card-bg: #1B1B1D;
+        --ink: #F5F5F7;
+        --sub: #B0B0B5;
+        --muted: #7A7A80;
+        --line: #26262A;
+        --accent: #F5F5F7;
+        --accent-ink: #0C0C0D;
+        --red: #FF5A4A;
+        --bar-bg: #2C2C30;
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.5;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+
+    /* ================= INTRO LOADING SPLASH ================= */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #0B0B0C;
+      color: #F5F5F7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.65s;
+    }
+    #splash.fade-out {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .splash-logo-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: splashAppear 0.9s ease-out forwards;
+    }
+    .splash-monogram {
+      width: 58px;
+      height: 58px;
+      border-radius: 8px;
+      object-fit: cover;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255,255,255,0.22);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .splash-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      margin-left: 0.28em;
+    }
+    .splash-slogan {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.68);
+      font-weight: 300;
+    }
+    .splash-bar-wrap {
+      width: 140px;
+      height: 2px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 2px;
+      margin-top: 28px;
+      overflow: hidden;
+    }
+    .splash-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: #FFFFFF;
+      animation: fillProgress 1.1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    @keyframes splashAppear {
+      from { opacity: 0; transform: translateY(12px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes fillProgress {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+
+    /* Top Strip */
+    .top-promo {
+      background: var(--ink);
+      color: var(--bg);
+      text-align: center;
+      font-size: 11px;
+      padding: 7px 12px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: inherit;
+    }
+    .brand-btn img {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+    }
+    .brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .cart-btn {
+      background: none;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .badge {
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+    }
+
+    .wrap { max-width: 1140px; margin: 0 auto; }
+
+    /* ================= MAIN SLIDER CAROUSEL ================= */
+    .hero-carousel-wrap {
+      position: relative;
+      background: var(--surface);
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+      user-select: none;
+    }
+    .carousel-track {
+      display: flex;
+      transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .carousel-slide {
+      min-width: 100%;
+      position: relative;
+      aspect-ratio: 4 / 4.9;
+      max-height: 560px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .carousel-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 18%;
+      display: block;
+    }
+    .slide-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.15) 55%, transparent 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 24px 20px;
+      color: #FFFFFF;
+    }
+    .slide-pill {
+      align-self: flex-start;
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 3px 9px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      border-radius: 3px;
+      margin-bottom: 8px;
+    }
+    .slide-h1 {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .slide-sub {
+      font-size: 13px;
+      opacity: 0.9;
+      margin-top: 6px;
+    }
+
+    /* Carousel Nav Controls */
+    .carousel-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      background: rgba(0,0,0,0.45);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      z-index: 10;
+      backdrop-filter: blur(6px);
+    }
+    .carousel-arrow.prev { left: 12px; }
+    .carousel-arrow.next { right: 12px; }
+    .carousel-arrow:active { transform: translateY(-50%) scale(0.92); }
+
+    .carousel-nav-bar {
+      position: absolute;
+      bottom: 14px;
+      right: 18px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(6px);
+      padding: 4px 10px;
+      border-radius: 99px;
+      color: #fff;
+      font-size: 11px;
+      font-family: "JetBrains Mono", monospace;
+    }
+    .carousel-dots {
+      display: flex;
+      gap: 4px;
+    }
+    .dot {
+      width: 14px;
+      height: 2.5px;
+      background: rgba(255,255,255,0.4);
+      border-radius: 2px;
+      transition: background 0.3s, width 0.3s;
+    }
+    .dot.active {
+      background: #FFFFFF;
+      width: 22px;
+    }
+
+    /* Category Filter Bar */
+    .cat-bar {
+      display: flex;
+      gap: 7px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--line);
+      scrollbar-width: none;
+    }
+    .cat-bar::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      background: var(--surface);
+      color: var(--sub);
+      border: none;
+      padding: 7px 15px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .cat-btn.active {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    /* Section Bar */
+    .sec-head {
+      padding: 20px 16px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .sec-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .sec-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Product Grid */
+    .prod-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px 10px;
+      padding: 0 16px 32px;
+    }
+    .p-card {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+    .p-img-box {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      background: var(--card-bg);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 9px;
+    }
+    .p-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+    .p-card:hover .p-img-box img {
+      transform: scale(1.03);
+    }
+    .p-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(17,17,17,0.76);
+      backdrop-filter: blur(4px);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 2px;
+      letter-spacing: 0.04em;
+    }
+    .p-wish-btn {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.9);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      color: #111;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    .p-wish-btn.liked { color: var(--red); }
+    .p-brand-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--sub);
+      margin-bottom: 2px;
+    }
+    .p-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+    .p-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .p-dc { color: var(--red); font-size: 13px; font-weight: 800; }
+    .p-price { font-size: 14px; font-weight: 800; }
+    .p-orig { font-size: 11px; color: var(--muted); text-decoration: line-through; }
+    .p-swatches {
+      display: flex;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+    }
+
+    /* Mid Brand Banner */
+    .brand-story-strip {
+      background: var(--surface);
+      padding: 34px 20px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      text-align: center;
+    }
+    .bs-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .bs-quote {
+      font-family: "Hahmlet", serif;
+      font-size: 19px;
+      font-weight: 500;
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+    .bs-desc {
+      font-size: 12.5px;
+      color: var(--sub);
+      max-width: 44ch;
+      margin: 0 auto;
+    }
+
+    /* ================= DETAIL VIEW ================= */
+    #detailView { display: none; }
+    #detailView.active { display: block; }
+    #homeView.hidden { display: none; }
+
+    .d-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .d-back-btn {
+      background: none;
+      border: none;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .d-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+    .d-main-img-box {
+      position: relative;
+      background: var(--card-bg);
+      aspect-ratio: 3 / 3.9;
+      max-height: 560px;
+      overflow: hidden;
+    }
+    .d-main-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .d-thumbs-row {
+      display: flex;
+      gap: 8px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+    }
+    .d-thumb {
+      width: 52px;
+      height: 66px;
+      object-fit: cover;
+      border-radius: 3px;
+      border: 1.5px solid transparent;
+      opacity: 0.5;
+      cursor: pointer;
+    }
+    .d-thumb.active { opacity: 1; border-color: var(--ink); }
+
+    .d-summary {
+      padding: 20px 16px 24px;
+      border-bottom: 8px solid var(--surface);
+    }
+    .d-brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .d-brand-link { font-size: 11.5px; font-weight: 700; color: var(--sub); }
+    .d-rating { font-size: 12px; font-weight: 600; }
+    .d-title {
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.32;
+      margin-bottom: 10px;
+    }
+    .d-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .d-dc { color: var(--red); font-size: 22px; font-weight: 800; }
+    .d-price { font-size: 22px; font-weight: 800; }
+    .d-orig { font-size: 13px; color: var(--muted); text-decoration: line-through; }
+
+    .d-quick-info {
+      background: var(--surface);
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: var(--sub);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 18px;
+    }
+
+    .d-opt-title {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .d-color-chips {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .col-chip {
+      padding: 7px 13px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: none;
+      color: var(--ink);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .col-chip.active {
+      border-color: var(--ink);
+      font-weight: 700;
+      background: var(--surface);
+    }
+    .d-size-chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .sz-chip {
+      padding: 11px 0;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: none;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sz-chip.active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    /* Detail Tabs */
+    .d-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 50px;
+      z-index: 30;
+      background: var(--bg);
+    }
+    .d-tab {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 13px 2px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .d-tab.active {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+
+    .d-panel { padding: 24px 16px; display: none; }
+    .d-panel.active { display: block; }
+
+    /* Meter / Specs */
+    .meter-box {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 16px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .meter-row {
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+    }
+    .meter-label { font-weight: 700; color: var(--sub); }
+    .meter-scale {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .meter-step {
+      padding: 5px 3px;
+      background: var(--bar-bg);
+      border-radius: 3px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .meter-step.on {
+      background: var(--ink);
+      color: var(--bg);
+      font-weight: 700;
+    }
+
+    .ed-card {
+      margin-bottom: 26px;
+    }
+    .ed-card img {
+      width: 100%;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      display: block;
+      border: 1px solid var(--line);
+    }
+    .ed-h3 { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+    .ed-p { font-size: 13px; color: var(--sub); line-height: 1.65; }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+    .spec-table th, .spec-table td {
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--line);
+      text-align: center;
+    }
+    .spec-table th { background: var(--surface); font-weight: 700; }
+
+    .staff-row {
+      padding: 12px 14px;
+      background: var(--surface);
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .staff-name { font-weight: 700; margin-bottom: 2px; }
+
+    .rev-row {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .rev-meta { font-size: 11.5px; color: var(--muted); margin-bottom: 5px; }
+    .rev-body { font-size: 13px; line-height: 1.55; }
+
+    /* Sticky Bottom Bar */
+    .sticky-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: var(--bg);
+      border-top: 1px solid var(--line);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      display: none;
+      gap: 8px;
+      align-items: center;
+    }
+    .sticky-bar.show { display: flex; }
+    .s-wish {
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: none;
+      color: var(--ink);
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .s-wish.liked { color: var(--red); border-color: var(--red); }
+    .s-cart {
+      flex: 1;
+      height: 44px;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .s-buy {
+      flex: 1.4;
+      height: 44px;
+      border: none;
+      border-radius: 4px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Bag Modal */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .backdrop.open { display: flex; }
+
+    /* Right Slide-in Menu Drawer */
+    .menu-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 70;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .menu-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .menu-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(82vw, 340px);
+      background: var(--bg);
+      border-left: 1px solid var(--line);
+      z-index: 75;
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 20px calc(28px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+    }
+    .menu-drawer.open { transform: translateX(0); }
+    .menu-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+    .menu-sec-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin: 14px 0 8px;
+    }
+    .menu-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      background: none;
+      border: none;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      padding: 13px 2px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+    .menu-item span.cnt {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .menu-foot {
+      margin-top: auto;
+      padding-top: 20px;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .sheet {
+      background: var(--bg);
+      width: 100%;
+      max-width: 500px;
+      max-height: 84vh;
+      overflow-y: auto;
+      border-radius: 12px 12px 0 0;
+      padding: 18px 18px calc(24px + env(safe-area-inset-bottom));
+    }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+    .bag-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      gap: 10px;
+    }
+
+    @media (min-width: 760px) {
+      .prod-grid { grid-template-columns: repeat(4, 1fr); gap: 24px 14px; }
+      .d-layout { grid-template-columns: 1.05fr 0.95fr; border-bottom: 8px solid var(--surface); }
+      .d-summary { border-bottom: none; padding: 28px 32px; }
+      .d-main-img-box { border-right: 1px solid var(--line); }
+      .carousel-slide { max-height: 580px; }
+      .sheet { border-radius: 10px; }
+      .backdrop { align-items: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- INTRO SPLASH LOADING SCREEN -->
+<div id="splash" onclick="dismissSplash()">
+  <div class="splash-logo-box">
+    <img src="assets/logo.png" alt="Bttm Monogram" class="splash-monogram">
+    <div class="splash-title">BTTM</div>
+    <div class="splash-slogan">BE TRUE TO MYSELF</div>
+    <div class="splash-bar-wrap">
+      <div class="splash-bar-fill"></div>
+    </div>
+  </div>
+</div>
+
+<div class="top-promo">26 WINTER DROP · 전 상품 무료배송 &amp; 첫 구매 10% 혜택</div>
+
+<header>
+  <button class="brand-btn" onclick="goHome()">
+    <img src="assets/logo.png" alt="Bttm Logo">
+    <span class="brand-name">BTTM</span>
+  </button>
+  <div class="header-actions">
+    <button class="cart-btn" onclick="openBag()">장바구니 <span class="badge" id="bagCount">0</span></button>
+    <button class="cart-btn" onclick="openMenu()" aria-label="메뉴 열기" style="padding:6px 10px;">☰ MENU</button>
+  </div>
+</header>
+
+<!-- RIGHT SLIDE-IN MENU DRAWER -->
+<div class="menu-backdrop" id="menuBackdrop" onclick="closeMenu()"></div>
+<aside class="menu-drawer" id="menuDrawer" aria-hidden="true">
+  <div class="menu-head">
+    <span style="font-weight:800; font-size:15px; letter-spacing:0.1em;">BTTM MENU</span>
+    <button onclick="closeMenu()" style="background:none;border:none;font-size:22px;color:var(--ink);cursor:pointer;line-height:1;">×</button>
+  </div>
+
+  <div class="menu-sec-label">SHOP CATEGORIES</div>
+  <button class="menu-item" onclick="goMenuCat('ALL')"><span>ALL · 전체 상품</span><span class="cnt">08 ›</span></button>
+  <button class="menu-item" onclick="goMenuCat('OUTER')"><span>OUTER · 아우터</span><span class="cnt">03 ›</span></button>
+  <button class="menu-item" onclick="goMenuCat('TOP')"><span>TOP · 상의 / 니트</span><span class="cnt">02 ›</span></button>
+  <button class="menu-item" onclick="goMenuCat('BOTTOM')"><span>BOTTOM · 팬츠 / 데님</span><span class="cnt">02 ›</span></button>
+  <button class="menu-item" onclick="goMenuCat('ACC')"><span>EYEWEAR · BTTM × XIO</span><span class="cnt">01 ›</span></button>
+
+  <div class="menu-sec-label">ARCHIVE &amp; INFO</div>
+  <button class="menu-item" onclick="goMenuSection('heroWrap')"><span>26 WINTER LOOKBOOK</span><span class="cnt">›</span></button>
+  <button class="menu-item" onclick="goMenuSection('storySec')"><span>BRAND PHILOSOPHY</span><span class="cnt">›</span></button>
+  <button class="menu-item" onclick="closeMenu(); openBag();"><span>SHOPPING BAG</span><span class="cnt" id="menuBagCnt">0 ›</span></button>
+
+  <div class="menu-foot">
+    <strong>BTTM</strong> · Be true to myself<br>
+    smartstore.naver.com/bttm<br>
+    부산광역시 부산진구 전포동
+  </div>
+</aside>
+
+<main class="wrap">
+  <!-- HOME VIEW -->
+  <div id="homeView">
+    <!-- HERO SLIDER CAROUSEL -->
+    <section class="hero-carousel-wrap" id="heroWrap">
+      <div class="carousel-track" id="cTrack">
+        <!-- Slide 1 -->
+        <div class="carousel-slide" onclick="openDetail('bttm-01')">
+          <img src="assets/look1.png" alt="Slide 1">
+          <div class="slide-overlay">
+            <span class="slide-pill">26 WINTER DROP 01</span>
+            <div class="slide-h1">나를 나답게,<br>본연의 미를 찾다</div>
+            <p class="slide-sub">시그니처 오버사이즈 스트럭처 울 블레이저 컬렉션 →</p>
+          </div>
+        </div>
+        <!-- Slide 2 -->
+        <div class="carousel-slide" onclick="openDetail('bttm-02')">
+          <img src="assets/look4.png" alt="Slide 2">
+          <div class="slide-overlay">
+            <span class="slide-pill">NEW COAT ARCHIVE</span>
+            <div class="slide-h1">THE MODERN<br>BALMACAAN</div>
+            <p class="slide-sub">고요한 선과 단단한 방한력을 갖춘 래글런 울 발마칸 코트 →</p>
+          </div>
+        </div>
+        <!-- Slide 3 -->
+        <div class="carousel-slide" onclick="openDetail('bttm-03')">
+          <img src="assets/look3.png" alt="Slide 3">
+          <div class="slide-overlay">
+            <span class="slide-pill">TECH ESSENTIAL</span>
+            <div class="slide-h1">MATTE NYLON<br>BLOUSON</div>
+            <p class="slide-sub">생활 방수 무광 나일론과 투웨이 지퍼의 데일리 아우터 →</p>
+          </div>
+        </div>
+        <!-- Slide 4 -->
+        <div class="carousel-slide" onclick="openDetail('bttm-08')">
+          <img src="assets/look_xio1.png" alt="Slide 4">
+          <div class="slide-overlay">
+            <span class="slide-pill">BTTM × XIO EYEWEAR</span>
+            <div class="slide-h1">STREET LUXURY<br>COLLABORATION</div>
+            <p class="slide-sub">시그니처 X 코어 와이어 선글라스 캡슐 에디션 →</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <button class="carousel-arrow prev" onclick="prevSlide(event)">‹</button>
+      <button class="carousel-arrow next" onclick="nextSlide(event)">›</button>
+
+      <div class="carousel-nav-bar">
+        <span id="slideNum">01 / 04</span>
+        <div class="carousel-dots">
+          <span class="dot active" onclick="goSlide(0, event)"></span>
+          <span class="dot" onclick="goSlide(1, event)"></span>
+          <span class="dot" onclick="goSlide(2, event)"></span>
+          <span class="dot" onclick="goSlide(3, event)"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Bar -->
+    <div class="cat-bar">
+      <button class="cat-btn active" onclick="filterCat('ALL', this)">전체보기</button>
+      <button class="cat-btn" onclick="filterCat('OUTER', this)">아우터 (3)</button>
+      <button class="cat-btn" onclick="filterCat('TOP', this)">상의 (2)</button>
+      <button class="cat-btn" onclick="filterCat('BOTTOM', this)">하의 (2)</button>
+      <button class="cat-btn" onclick="filterCat('ACC', this)">선글라스/잡화 (1)</button>
+    </div>
+
+    <!-- Product Grid Header -->
+    <div class="sec-head">
+      <h2 class="sec-title">CURATED COLLECTION</h2>
+      <span class="sec-sub" id="prodCount">8개 상품</span>
+    </div>
+
+    <!-- Grid -->
+    <div class="prod-grid" id="prodGrid"></div>
+
+    <!-- Brand Philosophy Strip -->
+    <section class="brand-story-strip" id="storySec">
+      <div class="bs-label">PHILOSOPHY · BTTM</div>
+      <p class="bs-quote">“과한 장식 없이도,<br>입는 사람의 태도가 실루엣을 완성합니다.”</p>
+      <p class="bs-desc">Bttm은 유행보다 원단의 본질과 편안한 핏을 먼저 생각합니다. 스마트스토어와 공식 웹을 잇는 남성 셀렉트 브랜드 아카이브입니다.</p>
+    </section>
+
+    <div style="padding:28px 16px; text-align:center; font-size:12px; color:var(--muted);">
+      <p style="margin-bottom:8px;"><strong style="color:var(--ink);">BTTM</strong> · smartstore.naver.com/bttm</p>
+      <a href="prompt:Bttm 로딩화면이랑 메인 슬라이더, 상세페이지까지 확인했어! 피드백 줄게" style="color:var(--ink); font-weight:700; text-decoration:underline;">피클에게 피드백 보내기 ↗</a>
+    </div>
+  </div>
+
+  <!-- DETAIL VIEW -->
+  <div id="detailView">
+    <div class="d-topbar">
+      <button class="d-back-btn" onclick="goHome()">‹ 전체 컬렉션</button>
+      <span class="mono" id="dCode" style="font-size:11px; color:var(--muted);"></span>
+    </div>
+
+    <section class="d-layout">
+      <div>
+        <div class="d-main-img-box">
+          <img id="dMainImg" src="" alt="">
+        </div>
+        <div class="d-thumbs-row" id="dThumbs"></div>
+      </div>
+
+      <div class="d-summary">
+        <div class="d-brand-row">
+          <span class="d-brand-link">BTTM 브랜드관 ›</span>
+          <span class="d-rating" id="dRating"></span>
+        </div>
+        <h1 class="d-title" id="dName"></h1>
+        <div class="d-price-row">
+          <span class="d-dc" id="dDc"></span>
+          <span class="d-price" id="dPrice"></span>
+          <span class="d-orig" id="dOrig"></span>
+        </div>
+
+        <div class="d-quick-info">
+          <div><strong>출고안내</strong> · 오늘 14:00 이전 결제 시 당일 무료 출고 (한진택배)</div>
+          <div><strong>피팅모델</strong> · 182cm / 68kg · 상의 L / 하의 L 착용</div>
+          <div><strong>구매혜택</strong> · 첫 구매 10% 쿠폰 + 포토리뷰 작성 시 2,000P 적립</div>
+        </div>
+
+        <div class="d-opt-title">COLOR</div>
+        <div class="d-color-chips" id="dColors"></div>
+
+        <div class="d-opt-title">SIZE</div>
+        <div class="d-size-chips" id="dSizes"></div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <div class="d-tabs">
+      <button class="d-tab active" onclick="switchTab('info', this)">상세정보</button>
+      <button class="d-tab" onclick="switchTab('size', this)">실측/가이드</button>
+      <button class="d-tab" onclick="switchTab('review', this)">리뷰 <span id="revCntSpan"></span></button>
+      <button class="d-tab" onclick="switchTab('care', this)">소재/배송</button>
+    </div>
+
+    <!-- Panel 1: Info -->
+    <div class="d-panel active" id="tab-info">
+      <div class="meter-box" id="dMeter"></div>
+      <div class="ed-card">
+        <img id="dEdImg1" src="" alt="">
+        <h3 class="ed-h3" id="dEdTitle1"></h3>
+        <p class="ed-p" id="dEdDesc1"></p>
+      </div>
+      <div class="ed-card">
+        <img id="dEdImg2" src="" alt="">
+        <h3 class="ed-h3" id="dEdTitle2"></h3>
+        <p class="ed-p" id="dEdDesc2"></p>
+      </div>
+    </div>
+
+    <!-- Panel 2: Size & Staff Guide -->
+    <div class="d-panel" id="tab-size">
+      <h3 class="ed-h3" style="margin-bottom:4px;">실측 사이즈표 (단면 cm)</h3>
+      <p class="ed-p" style="margin-bottom:12px;">측정 위치에 따라 1~2cm 편차가 발생할 수 있습니다.</p>
+      <table class="spec-table" id="dSpecTable"></table>
+
+      <h3 class="ed-h3" style="margin-top:28px; margin-bottom:10px;">BTTM 스태프 피팅 리뷰</h3>
+      <div id="dStaffReviews"></div>
+    </div>
+
+    <!-- Panel 3: Reviews -->
+    <div class="d-panel" id="tab-review">
+      <h3 class="ed-h3" style="margin-bottom:6px;">구매 만족도 98%</h3>
+      <p class="ed-p" style="margin-bottom:14px;">실제 착용 후 등록된 솔직한 포토 리뷰입니다.</p>
+      <div id="dReviews"></div>
+    </div>
+
+    <!-- Panel 4: Care & Shipping -->
+    <div class="d-panel" id="tab-care">
+      <h3 class="ed-h3" style="margin-bottom:8px;">소재 혼용률 및 세탁법</h3>
+      <div id="dCareInfo" style="font-size:13px; line-height:1.7; color:var(--sub); margin-bottom:24px;"></div>
+
+      <h3 class="ed-h3" style="margin-bottom:8px;">배송 및 교환/반품 안내</h3>
+      <p class="ed-p">
+        • 택배사: 한진택배 / 우체국택배 (전 상품 무료배송)<br>
+        • 출고지: 부산광역시 부산진구 전포대로171번길 26 더블루 2층<br>
+        • 반품배송비: 편도 3,000원 (왕복 6,000원)<br>
+        • 교환/반품: 상품 수령 후 7일 이내 신청 가능합니다.
+      </p>
+    </div>
+  </div>
+</main>
+
+<!-- Sticky Buy Bar -->
+<div class="sticky-bar" id="stickyBar">
+  <button class="s-wish" id="dWishBtn" onclick="toggleWishCurrent()">♡</button>
+  <button class="s-cart" onclick="addToBag()">장바구니 담기</button>
+  <a href="prompt:Bttm 상세페이지 시안 구매 테스트 완료! 이 구성으로 계속 가자" class="s-buy">바로 구매하기</a>
+</div>
+
+<!-- Bag Modal -->
+<div class="backdrop" id="bagModal" onclick="if(event.target===this) closeBag()">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span>장바구니</span>
+      <button onclick="closeBag()" style="background:none;border:none;font-size:20px;color:var(--ink);cursor:pointer;">×</button>
+    </div>
+    <div id="bagList"></div>
+    <div id="bagFoot" style="margin-top:14px;"></div>
+  </div>
+</div>
+
+<script>
+  // 8 EXPANDED PRODUCTS
+  const PRODUCTS = [
+    {
+      id: 'bttm-01', code: 'BTTM-01', cat: 'OUTER', tag: 'BEST',
+      name: '오버사이즈 스트럭처 울 블레이저',
+      dc: '10%', price: 129000, orig: 143000,
+      rating: '★ 4.9 (42)', revCnt: 42,
+      colors: ['차콜 블랙', '딥 네이비'], swatches: ['#1C1C1E', '#1D2738'],
+      sizes: ['M (95-100)', 'L (100-105)', 'XL (105-110)'],
+      imgs: ['assets/look1.png', 'assets/look2.png'],
+      meters: [
+        ['핏', ['슬림', '레귤러', '세미오버'], 2],
+        ['두께감', ['얇음', '보통', '도톰함'], 2],
+        ['신축성', ['없음', '약간', '좋음'], 1],
+        ['비침', ['없음', '보통', '있음'], 0]
+      ],
+      ed1: ['어깨선이 무너지지 않는 세미 드롭 숄더', '단단한 고밀도 울 원사를 직조해 이너로 두꺼운 니트를 입어도 어깨 각이 자연스럽게 떨어집니다.'],
+      ed2: ['무광 소뿔 단추 & 히든 안주머니 디테일', '빛 반사 없는 매트한 블랙 혼 단추와 가슴·내부 수납을 고려한 실용적인 봉제 마감을 적용했습니다.'],
+      specs: [['SIZE','총장','어깨','가슴','소매'],['M','75','49','58','62'],['L','77','51','61','63.5'],['XL','79','53','64','65']],
+      staff: [
+        ['스태프 민재 (175cm / 64kg)', 'M 사이즈 착용시 여유 있는 트렌디한 오버핏으로 연출됩니다.'],
+        ['스태프 준혁 (182cm / 70kg)', 'L 사이즈 착용시 모델 핏 그대로 깔끔하게 떨어집니다.']
+      ],
+      reviews: [
+        ['180cm · 71kg · L 구매', '어깨 각이 진짜 예술입니다. 과하지 않으면서 딱 미니멀한 남성복 느낌나요.'],
+        ['176cm · 66kg · M 구매', '원단 구김 거의 안 가고 슬랙스나 청바지 둘 다 찰떡입니다.']
+      ],
+      care: '울 50% · 폴리에스터 45% · 폴리우레탄 5%<br>세탁방법: 드라이클리닝 권장 / 건조기 사용 금지'
+    },
+    {
+      id: 'bttm-02', code: 'BTTM-02', cat: 'OUTER', tag: 'NEW',
+      name: '헤비 울 래글런 발마칸 롱 코트',
+      dc: '15%', price: 189000, orig: 222000,
+      rating: '★ 4.9 (18)', revCnt: 18,
+      colors: ['다크 네이비', '멜란지 블랙'], swatches: ['#17202E', '#161616'],
+      sizes: ['M (95-100)', 'L (100-105)', 'XL (105-110)'],
+      imgs: ['assets/look4.png', 'assets/look1.png'],
+      meters: [
+        ['핏', ['슬림', '레귤러', '오버핏'], 2],
+        ['두께감', ['얇음', '보통', '두꺼움'], 2],
+        ['신축성', ['없음', '약간', '좋음'], 0],
+        ['비침', ['없음', '보통', '있음'], 0]
+      ],
+      ed1: ['자연스럽게 흐르는 래글런 숄더 슬리브', '어깨선 봉제를 없앤 래글런 패턴으로 체형에 상관없이 부드러운 A라인 실루엣을 만들어 줍니다.'],
+      ed2: ['목을 감싸는 쓰로트 래치(비조) 디테일', '카라를 세워 비조 단추를 채우면 차가운 겨울 바람을 완벽하게 차단하며 하이넥 코트로 변형됩니다.'],
+      specs: [['SIZE','총장','가슴','화장(소매+어깨)'],['M','112','63','86'],['L','115','66','88.5'],['XL','118','69','91']],
+      staff: [
+        ['스태프 준혁 (182cm / 70kg)', 'L 사이즈 착용시 무릎 살짝 아래까지 덮어 보온성과 비율이 최고입니다.']
+      ],
+      reviews: [
+        ['183cm · 75kg · L 구매', '원단이 묵직해서 바람 하나도 안 들어와요. 카라 올려서 채우면 분위기 미쳤습니다.']
+      ],
+      care: '울 70% · 나일론 30% (이중지 헤비 펠트 울)<br>세탁방법: 고급 드라이클리닝 필수'
+    },
+    {
+      id: 'bttm-03', code: 'BTTM-03', cat: 'OUTER', tag: 'ESSENTIAL',
+      name: '매트 나일론 테크니컬 블루종',
+      dc: '15%', price: 92900, orig: 109000,
+      rating: '★ 4.8 (31)', revCnt: 31,
+      colors: ['매트 블랙', '스톤 그레이'], swatches: ['#141414', '#6B6D71'],
+      sizes: ['M (95-100)', 'L (100-105)', 'XL (105-110)'],
+      imgs: ['assets/look3.png', 'assets/look1.png'],
+      meters: [
+        ['핏', ['슬림', '레귤러', '세미오버'], 2],
+        ['두께감', ['얇음', '보통', '도톰함'], 1],
+        ['신축성', ['없음', '약간', '좋음'], 0],
+        ['비침', ['없음', '보통', '있음'], 0]
+      ],
+      ed1: ['생활 방수 무광 나일론 3-Layer', '은은한 매트 광택의 고밀도 나일론에 생활 방수 가공을 더해 비와 바람에 강합니다.'],
+      ed2: ['투웨이 메탈 지퍼 & 밑단 엘라스틱 스트링', '위아래로 열리는 2-WAY 지퍼로 다양한 밑단 실루엣 연출이 가능합니다.'],
+      specs: [['SIZE','총장','어깨','가슴','소매'],['M','66','53','62','61'],['L','68','55','65','62.5'],['XL','70','57','68','64']],
+      staff: [
+        ['스태프 도빈 (177cm / 68kg)', 'M 착용시 크롭한 기장감으로 다리가 길어 보입니다.']
+      ],
+      reviews: [
+        ['178cm · 69kg · M 구매', '요즘 같은 날씨에 매일 입고 다닙니다. 무광이라 진짜 고급스러워요.']
+      ],
+      care: '나일론 100% (생활 방수 코팅)<br>세탁방법: 찬물 단독 손세탁 권장'
+    },
+    {
+      id: 'bttm-04', code: 'BTTM-04', cat: 'TOP', tag: 'BEST',
+      name: '프리미엄 오트밀 멜란지 울 크루넥 니트',
+      dc: '12%', price: 68000, orig: 77000,
+      rating: '★ 4.9 (24)', revCnt: 24,
+      colors: ['오트밀 멜란지', '헤더 그레이'], swatches: ['#D6CFC4', '#7D7F82'],
+      sizes: ['M (95-100)', 'L (100-105)', 'XL (105-110)'],
+      imgs: ['assets/look5.png', 'assets/look2.png'],
+      meters: [
+        ['핏', ['슬림', '레귤러', '세미오버'], 1],
+        ['두께감', ['얇음', '보통', '두꺼움'], 2],
+        ['신축성', ['없음', '약간', '좋음'], 2],
+        ['비침', ['없음', '보통', '있음'], 0]
+      ],
+      ed1: ['부드러운 캐시미어 블렌드 울 원사', '맨살에 닿아도 까슬거림이 적은 프리미엄 소프트 가공 울을 사용하여 포근한 착용감을 선사합니다.'],
+      ed2: ['탄탄하게 짜인 넥·소매 립 조직', '쉽게 늘어나지 않는 2x2 골조직 시보리로 오랫동안 단정한 넥라인을 유지합니다.'],
+      specs: [['SIZE','총장','어깨','가슴','소매'],['M','68','50','56','61'],['L','70','52','59','62.5'],['XL','72','54','62','64']],
+      staff: [
+        ['스태프 준혁 (182cm / 70kg)', 'L 사이즈 착용시 단품이나 재킷 이너로 두께감이 완벽합니다.']
+      ],
+      reviews: [
+        ['180cm · 72kg · L 구매', '색감이 진짜 오묘하고 예뻐요. 까끌거림 전혀 없어서 대만족입니다.']
+      ],
+      care: '파인 울 60% · 아크릴 25% · 나일론 15%<br>세탁방법: 드라이클리닝 또는 울샴푸 손세탁'
+    },
+    {
+      id: 'bttm-05', code: 'BTTM-05', cat: 'TOP', tag: 'STEADY',
+      name: '16수 헤비 피그먼트 워시드 티셔츠',
+      dc: '10%', price: 42000, orig: 47000,
+      rating: '★ 4.9 (53)', revCnt: 53,
+      colors: ['워시드 차콜', '빈티지 블랙'], swatches: ['#3A3B3D', '#202022'],
+      sizes: ['M (95-100)', 'L (100-105)', 'XL (105-110)'],
+      imgs: ['assets/look2.png', 'assets/look5.png'],
+      meters: [
+        ['핏', ['슬림', '레귤러', '세미오버'], 2],
+        ['두께감', ['얇음', '보통', '두꺼움'], 2],
+        ['신축성', ['없음', '약간', '좋음'], 1],
+        ['비침', ['없음', '보통', '있음'], 0]
+      ],
+      ed1: ['16수 고중량 코튼의 묵직한 힘', '얇고 흐물거리는 티셔츠와 달리, 체형을 보정해 주는 탄탄한 두께감과 피그먼트 음영 워싱.'],
+      ed2: ['목 늘어남 방지 삼봉 이중 스티치', '넥라인을 감싸는 갈라삼봉 봉제로 수십 번의 세탁 후에도 목 늘어짐이 없습니다.'],
+      specs: [['SIZE','총장','어깨','가슴','소매'],['M','71','51','58','24'],['L','73','53','61','25'],['XL','75','55','64','26']],
+      staff: [
+        ['스태프 민재 (175cm / 64kg)', 'M 착용시 여유 있는 핏으로 단독으로 입기 딱 좋습니다.']
+      ],
+      reviews: [
+        ['177cm · 70kg · L 구매', '두께감 있고 핏이 잡혀서 한 장만 입어도 태가 납니다. 재구매 각.']
+      ],
+      care: '코튼 100% (피그먼트 가먼트 워싱)<br>세탁방법: 뒤집어서 찬물 단독 세탁'
+    },
+    {
+      id: 'bttm-06', code: 'BTTM-06', cat: 'BOTTOM', tag: 'BEST',
+      name: '딥 원턱 와이드 울 슬랙스',
+      dc: '11%', price: 79000, orig: 89000,
+      rating: '★ 4.9 (39)', revCnt: 39,
+      colors: ['다크 차콜', '매트 블랙'], swatches: ['#323336', '#121212'],
+      sizes: ['M (29-30)', 'L (31-32)', 'XL (33-34)'],
+      imgs: ['assets/look2.png', 'assets/look1.png'],
+      meters: [
+        ['핏', ['슬림', '와이드', '오버핏'], 1],
+        ['두께감', ['얇음', '보통', '도톰함'], 1],
+        ['신축성', ['없음', '약간', '좋음'], 1],
+        ['비침', ['없음', '보통', '있음'], 0]
+      ],
+      ed1: ['밑단까지 시원하게 뻗는 와이드 실루엣', '허리 앞쪽의 깊은 원턱 디테일이 볼륨감을 살려주며 다리가 길어 보이는 비율을 완성합니다.'],
+      ed2: ['구김 복원력이 뛰어난 T/R 스판 원단', '오래 앉아 근무해도 무릎 발사가 적고 찰랑거리는 드레이프성이 뛰어납니다.'],
+      specs: [['SIZE','총장','허리','허벅지','밑위','밑단'],['M','103','39','34','30','25'],['L','105','41','35.5','31','26'],['XL','107','43','37','32','27']],
+      staff: [
+        ['스태프 준혁 (182cm / 70kg)', 'L 착용시 신발 위로 곱창이 예쁘게 지면서 떨어집니다.']
+      ],
+      reviews: [
+        ['181cm · 73kg · L 구매', '인생 슬랙스입니다. 와이드한 통인데 핏이 진짜 깔끔해요.']
+      ],
+      care: '폴리에스터 78% · 레이온 18% · 스판 4%<br>세탁방법: 드라이클리닝 권장'
+    },
+    {
+      id: 'bttm-07', code: 'BTTM-07', cat: 'BOTTOM', tag: 'NEW',
+      name: '빈티지 커브드 와이드 워시드 데님',
+      dc: '14%', price: 74000, orig: 86000,
+      rating: '★ 4.8 (21)', revCnt: 21,
+      colors: ['빈티지 인디고', '더스티 블랙'], swatches: ['#3A4A5E', '#262627'],
+      sizes: ['M (29-30)', 'L (31-32)', 'XL (33-34)'],
+      imgs: ['assets/look6.png', 'assets/look3.png'],
+      meters: [
+        ['핏', ['슬림', '와이드', '오버핏'], 1],
+        ['두께감', ['얇음', '보통', '도톰함'], 2],
+        ['신축성', ['없음', '약간', '좋음'], 0],
+        ['비침', ['없음', '보통', '있음'], 0]
+      ],
+      ed1: ['입체적인 바나나 커브드 패턴', '옆선 절개 라인을 입체 곡선으로 재단해 착용했을 때 자연스러운 볼륨감과 주름을 형성합니다.'],
+      ed2: ['스톤 샌드 브러시 핸드 워싱', '자연스럽게 물 빠진 페이딩 기법으로 빈티지하고 깊이 있는 인디고 색감을 완성했습니다.'],
+      specs: [['SIZE','총장','허리','허벅지','밑위','밑단'],['M','104','39.5','34.5','31','25.5'],['L','106','41.5','36','32','26.5'],['XL','108','43.5','37.5','33','27.5']],
+      staff: [
+        ['스태프 민재 (175cm / 64kg)', 'M 착용시 발등 덮는 볼륨감이 멋스럽습니다.']
+      ],
+      reviews: [
+        ['178cm · 68kg · M 구매', '커브드 패턴이라 핏이 독특하고 예뻐요. 데일리 바지로 강추.']
+      ],
+      care: '코튼 100% (13.5oz 헤비 데님)<br>세탁방법: 찬물 단독 손세탁 / 탈수 최소화'
+    },
+    {
+      id: 'bttm-08', code: 'BTTM-08', cat: 'ACC', tag: 'BTTM × XIO',
+      name: '[COLLAB] XIO 시그니처 커브드 선글라스',
+      dc: '18%', price: 148000, orig: 180000,
+      rating: '★ 5.0 (15)', revCnt: 15,
+      colors: ['클리어 블루', '스모크 그레이'], swatches: ['#8FAFCC', '#44464A'],
+      sizes: ['FREE (전면 146mm)'],
+      imgs: ['assets/look_xio1.png', 'assets/look_xio2.png'],
+      meters: [
+        ['렌즈', ['투명', '틴트', '다크'], 1],
+        ['무게감', ['초경량', '보통', '묵직함'], 0],
+        ['자외선', ['UV400 99.9% 차단'], 0],
+        ['프레임', ['아세테이트 + 메탈 바'], 0]
+      ],
+      ed1: ['투명 프레임 안쪽 실버 X 코어 와이어', 'BTTM과 아이웨어 브랜드 XIO의 첫 협업 드롭. 상단 메탈 바와 힌지의 시그니처 X 디테일.'],
+      ed2: ['UV400 99.9% 자외선 차단 렌즈', '도시의 강한 반사광을 차단하는 블루/스모크 렌즈와 편안한 노즈패드 설계.'],
+      specs: [['ITEM','전면길이','렌즈가로','렌즈세로','다리길이'],['FREE','146','54','36','145']],
+      staff: [
+        ['MD 추천 코디', '울 블레이저나 테크니컬 블루종에 걸쳐주면 룩 전체의 분위기가 살아납니다.']
+      ],
+      reviews: [
+        ['구매자 리뷰', '실물이 훨씬 고급스럽습니다. 프레임 안쪽 X 와이어 디테일이 진짜 유니크해요.']
+      ],
+      care: '프레임: 하이엔드 아세테이트 & 스테인리스 스틸<br>보관방법: 전용 하드케이스 보관 및 융 세척'
+    }
+  ];
+
+  let curCat = 'ALL';
+  let curSlide = 0;
+  const slideCount = 4;
+  let slideTimer = null;
+  let curProduct = null;
+  let curColor = '';
+  let curSize = '';
+
+  // INTRO SPLASH
+  function dismissSplash() {
+    const s = document.getElementById('splash');
+    if (s) s.classList.add('fade-out');
+  }
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(dismissSplash, 1150);
+  });
+
+  // CAROUSEL LOGIC
+  function updateCarousel() {
+    const track = document.getElementById('cTrack');
+    track.style.transform = `translateX(-${curSlide * 100}%)`;
+    document.getElementById('slideNum').textContent = `0${curSlide + 1} / 04`;
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === curSlide));
+  }
+  function nextSlide(e) {
+    if (e) e.stopPropagation();
+    curSlide = (curSlide + 1) % slideCount;
+    updateCarousel();
+    resetSlideTimer();
+  }
+  function prevSlide(e) {
+    if (e) e.stopPropagation();
+    curSlide = (curSlide - 1 + slideCount) % slideCount;
+    updateCarousel();
+    resetSlideTimer();
+  }
+  function resetSlideTimer() {
+    clearInterval(slideTimer);
+    slideTimer = setInterval(() => {
+      curSlide = (curSlide + 1) % slideCount;
+      updateCarousel();
+    }, 4500);
+  }
+  resetSlideTimer();
+
+  // TOUCH & MOUSE DRAG SUPPORT FOR CAROUSEL
+  let dragStartX = 0;
+  let wasDragged = false;
+  const heroWrap = document.getElementById('heroWrap');
+  function goSlide(idx, e) {
+    if (e) e.stopPropagation();
+    curSlide = idx;
+    updateCarousel();
+    resetSlideTimer();
+  }
+  heroWrap.addEventListener('touchstart', e => {
+    dragStartX = e.changedTouches[0].screenX;
+    wasDragged = false;
+  }, { passive: true });
+  heroWrap.addEventListener('touchend', e => {
+    const diff = e.changedTouches[0].screenX - dragStartX;
+    if (Math.abs(diff) > 40) {
+      wasDragged = true;
+      if (diff > 0) prevSlide();
+      else nextSlide();
+    }
+  }, { passive: true });
+  heroWrap.addEventListener('mousedown', e => {
+    dragStartX = e.screenX;
+    wasDragged = false;
+  });
+  heroWrap.addEventListener('mouseup', e => {
+    const diff = e.screenX - dragStartX;
+    if (Math.abs(diff) > 40) {
+      wasDragged = true;
+      if (diff > 0) prevSlide();
+      else nextSlide();
+    }
+  });
+  heroWrap.addEventListener('click', e => {
+    if (wasDragged) {
+      e.stopPropagation();
+      e.preventDefault();
+      wasDragged = false;
+    }
+  }, true);
+
+  // WISHES & BAG
+  function getWishes() {
+    try { return JSON.parse(localStorage.getItem('bttm_wishes_v3') || '[]'); }
+    catch { return []; }
+  }
+  function toggleWish(id, e) {
+    if (e) e.stopPropagation();
+    let w = getWishes();
+    if (w.includes(id)) w = w.filter(x => x !== id);
+    else w.push(id);
+    localStorage.setItem('bttm_wishes_v3', JSON.stringify(w));
+    renderGrid();
+    syncWishBtn();
+  }
+  function toggleWishCurrent() {
+    if (curProduct) toggleWish(curProduct.id);
+  }
+  function syncWishBtn() {
+    if (!curProduct) return;
+    const liked = getWishes().includes(curProduct.id);
+    const b = document.getElementById('dWishBtn');
+    b.textContent = liked ? '♥' : '♡';
+    b.classList.toggle('liked', liked);
+  }
+
+  function getBag() {
+    try { return JSON.parse(localStorage.getItem('bttm_bag_v3') || '[]'); }
+    catch { return []; }
+  }
+  function saveBag(b) {
+    localStorage.setItem('bttm_bag_v3', JSON.stringify(b));
+    document.getElementById('bagCount').textContent = b.reduce((s, i) => s + i.qty, 0);
+  }
+
+  // RENDER GRID
+  function renderGrid() {
+    const wishes = getWishes();
+    const list = curCat === 'ALL' ? PRODUCTS : PRODUCTS.filter(p => p.cat === curCat);
+    document.getElementById('prodCount').textContent = `${list.length}개 상품`;
+    document.getElementById('prodGrid').innerHTML = list.map(p => `
+      <article class="p-card" onclick="openDetail('${p.id}')">
+        <div class="p-img-box">
+          <img src="${p.imgs[0]}" alt="${p.name}">
+          <span class="p-tag">${p.tag}</span>
+          <button class="p-wish-btn ${wishes.includes(p.id)?'liked':''}" onclick="toggleWish('${p.id}', event)">
+            ${wishes.includes(p.id)?'♥':'♡'}
+          </button>
+        </div>
+        <div class="p-brand-tag">BTTM</div>
+        <div class="p-name">${p.name}</div>
+        <div class="p-price-row">
+          <span class="p-dc">${p.dc}</span>
+          <span class="p-price">${p.price.toLocaleString()}원</span>
+          <span class="p-orig">${p.orig.toLocaleString()}</span>
+        </div>
+        <div class="p-swatches">
+          ${p.swatches.map(c => `<span class="swatch" style="background:${c}"></span>`).join('')}
+        </div>
+      </article>
+    `).join('');
+  }
+
+  function openMenu() {
+    document.getElementById('menuBackdrop').classList.add('open');
+    document.getElementById('menuDrawer').classList.add('open');
+    const b = getBag();
+    const el = document.getElementById('menuBagCnt');
+    if (el) el.textContent = `${b.reduce((s, i) => s + i.qty, 0)} ›`;
+  }
+  function closeMenu() {
+    document.getElementById('menuBackdrop').classList.remove('open');
+    document.getElementById('menuDrawer').classList.remove('open');
+  }
+  function goMenuCat(cat) {
+    closeMenu();
+    goHome();
+    const btns = Array.from(document.querySelectorAll('.cat-btn'));
+    const idxMap = { ALL: 0, OUTER: 1, TOP: 2, BOTTOM: 3, ACC: 4 };
+    const targetBtn = btns[idxMap[cat] ?? 0];
+    if (targetBtn) filterCat(cat, targetBtn);
+    setTimeout(() => {
+      const bar = document.querySelector('.cat-bar');
+      if (bar) bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  }
+  function goMenuSection(secId) {
+    closeMenu();
+    goHome();
+    setTimeout(() => {
+      const el = document.getElementById(secId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  }
+
+  function filterCat(cat, btn) {
+    curCat = cat;
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderGrid();
+  }
+
+  // OPEN PRODUCT DETAIL
+  function openDetail(id) {
+    curProduct = PRODUCTS.find(p => p.id === id);
+    curColor = curProduct.colors[0];
+    curSize = curProduct.sizes[0];
+
+    document.getElementById('homeView').classList.add('hidden');
+    document.getElementById('detailView').classList.add('active');
+    document.getElementById('stickyBar').classList.add('show');
+
+    document.getElementById('dCode').textContent = curProduct.code;
+    document.getElementById('dRating').textContent = curProduct.rating;
+    document.getElementById('dName').textContent = curProduct.name;
+    document.getElementById('dDc').textContent = curProduct.dc;
+    document.getElementById('dPrice').textContent = curProduct.price.toLocaleString() + '원';
+    document.getElementById('dOrig').textContent = curProduct.orig.toLocaleString() + '원';
+    document.getElementById('revCntSpan').textContent = `(${curProduct.revCnt})`;
+
+    setMainImg(curProduct.imgs[0]);
+    document.getElementById('dThumbs').innerHTML = curProduct.imgs.map((src, i) => `
+      <img src="${src}" class="d-thumb ${i===0?'active':''}" onclick="setMainImg('${src}', this)">
+    `).join('');
+
+    document.getElementById('dColors').innerHTML = curProduct.colors.map((c, i) => `
+      <button class="col-chip ${i===0?'active':''}" onclick="pickColor('${c}', this)">${c}</button>
+    `).join('');
+
+    document.getElementById('dSizes').innerHTML = curProduct.sizes.map((s, i) => `
+      <button class="sz-chip ${i===0?'active':''}" onclick="pickSize('${s}', this)">${s}</button>
+    `).join('');
+
+    // Meters
+    document.getElementById('dMeter').innerHTML = curProduct.meters.map(([lbl, opts, onIdx]) => `
+      <div class="meter-row">
+        <div class="meter-label">${lbl}</div>
+        <div class="meter-scale">
+          ${opts.map((o, i) => `<div class="meter-step ${i===onIdx?'on':''}">${o}</div>`).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    document.getElementById('dEdImg1').src = curProduct.imgs[0];
+    document.getElementById('dEdTitle1').textContent = curProduct.ed1[0];
+    document.getElementById('dEdDesc1').textContent = curProduct.ed1[1];
+
+    document.getElementById('dEdImg2').src = curProduct.imgs[1] || curProduct.imgs[0];
+    document.getElementById('dEdTitle2').textContent = curProduct.ed2[0];
+    document.getElementById('dEdDesc2').textContent = curProduct.ed2[1];
+
+    // Spec table
+    const [th, ...rows] = curProduct.specs;
+    document.getElementById('dSpecTable').innerHTML =
+      `<thead><tr>${th.map(h=>`<th>${h}</th>`).join('')}</tr></thead>` +
+      `<tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
+
+    // Staff reviews
+    document.getElementById('dStaffReviews').innerHTML = curProduct.staff.map(([name, txt]) => `
+      <div class="staff-row">
+        <div class="staff-name">${name}</div>
+        <div style="color:var(--sub);">${txt}</div>
+      </div>
+    `).join('');
+
+    // Reviews
+    document.getElementById('dReviews').innerHTML = curProduct.reviews.map(([m, txt]) => `
+      <div class="rev-row">
+        <div class="rev-meta">★★★★★ · ${m}</div>
+        <div class="rev-body">${txt}</div>
+      </div>
+    `).join('');
+
+    // Care info
+    document.getElementById('dCareInfo').innerHTML = curProduct.care;
+
+    syncWishBtn();
+    switchTab('info', document.querySelector('.d-tab'));
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function setMainImg(src, el) {
+    document.getElementById('dMainImg').src = src;
+    if (el) {
+      document.querySelectorAll('.d-thumb').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+    }
+  }
+  function pickColor(c, btn) {
+    curColor = c;
+    document.querySelectorAll('.col-chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  function pickSize(s, btn) {
+    curSize = s;
+    document.querySelectorAll('.sz-chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  function switchTab(id, btn) {
+    document.querySelectorAll('.d-tab').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.querySelectorAll('.d-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+  }
+  function goHome() {
+    document.getElementById('detailView').classList.remove('active');
+    document.getElementById('homeView').classList.remove('hidden');
+    document.getElementById('stickyBar').classList.remove('show');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  // BAG
+  function addToBag() {
+    if (!curProduct) return;
+    const bag = getBag();
+    const idx = bag.findIndex(i => i.id === curProduct.id && i.color === curColor && i.size === curSize);
+    if (idx > -1) bag[idx].qty += 1;
+    else bag.push({ id: curProduct.id, name: curProduct.name, price: curProduct.price, color: curColor, size: curSize, qty: 1 });
+    saveBag(bag);
+    openBag();
+  }
+  function openBag() {
+    const bag = getBag();
+    const listEl = document.getElementById('bagList');
+    const footEl = document.getElementById('bagFoot');
+    if (bag.length === 0) {
+      listEl.innerHTML = '<p style="padding:28px 0; text-align:center; color:var(--muted);">장바구니가 비어 있습니다.</p>';
+      footEl.innerHTML = '';
+    } else {
+      let total = 0;
+      listEl.innerHTML = bag.map((it, idx) => {
+        total += it.price * it.qty;
+        return `
+          <div class="bag-item-row">
+            <div>
+              <div style="font-weight:700; font-size:13px;">${it.name}</div>
+              <div style="font-size:11.5px; color:var(--muted);">${it.color} · ${it.size} × ${it.qty} · ${(it.price*it.qty).toLocaleString()}원</div>
+            </div>
+            <button onclick="removeBag(${idx})" style="background:none;border:1px solid var(--line);padding:4px 8px;border-radius:3px;font-size:11px;color:var(--muted);cursor:pointer;">삭제</button>
+          </div>
+        `;
+      }).join('');
+      footEl.innerHTML = `
+        <div style="display:flex; justify-content:space-between; font-weight:800; font-size:14px; margin-bottom:12px;">
+          <span>총 결제금액</span>
+          <span>${total.toLocaleString()}원</span>
+        </div>
+        <a href="prompt:Bttm 업그레이드 시안 확인 완료!" style="display:block; text-align:center; background:var(--ink); color:var(--bg); padding:13px; border-radius:4px; font-weight:700; text-decoration:none;">시안 확인 완료</a>
+      `;
+    }
+    document.getElementById('bagModal').classList.add('open');
+  }
+  function closeBag() { document.getElementById('bagModal').classList.remove('open'); }
+  function removeBag(idx) {
+    const b = getBag();
+    b.splice(idx, 1);
+    saveBag(b);
+    openBag();
+  }
+
+  renderGrid();
+  saveBag(getBag());
+</script>
+</body>
+</html>

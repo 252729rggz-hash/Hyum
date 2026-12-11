@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>콘텐츠 성과 기록기</title>
+<meta name="description" content="조회수·반응·저장·클릭을 입력하면 성과 지표를 자동으로 계산하고, 채널별 강점과 다음 실험을 제안하는 콘텐츠 성과 기록기.">
+<meta name="theme-color" content="#0B0F1A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230B0F1A'/%3E%3Crect x='24' y='52' width='12' height='24' rx='3' fill='%23D9B664'/%3E%3Crect x='44' y='36' width='12' height='40' rx='3' fill='%23D9B664'/%3E%3Crect x='64' y='24' width='12' height='52' rx='3' fill='%23D9B664'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0B0F1A;
+    --bg-soft:#101524;
+    --card:#131826;
+    --card-hi:#182036;
+    --line:#26304A;
+    --line-soft:rgba(38,48,74,.75);
+    --gold:#D9B664;
+    --gold-hi:#EBD195;
+    --gold-deep:#B08B36;
+    --text:#F2F4F8;
+    --muted:#98A2B8;
+    --muted-2:#6C7891;
+    --danger:#E08A8A;
+    --r-lg:22px;
+    --r-md:20px;
+    --shadow:0 18px 48px rgba(0,0,0,.32);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(1100px 620px at 50% -12%, #16203a 0%, rgba(11,15,26,0) 62%),
+      radial-gradient(900px 500px at 100% 100%, rgba(217,182,100,.05) 0%, rgba(11,15,26,0) 60%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI","Malgun Gothic","Noto Sans KR",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  button{font:inherit;color:inherit}
+  h1,h2,h3,p{margin:0}
+  ul,ol{margin:0;padding:0;list-style:none}
+  .wrap{max-width:1140px;margin:0 auto;padding:30px 18px 76px}
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    display:flex;align-items:flex-end;justify-content:space-between;gap:22px;flex-wrap:wrap;
+    padding:34px 34px 38px;
+    background:linear-gradient(180deg,#182036 0%,#111726 100%);
+    border:1px solid var(--line);
+    border-radius:var(--r-lg);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .hero::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(520px 220px at 12% -20%, rgba(217,182,100,.13), rgba(217,182,100,0) 70%);
+  }
+  .hero::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+    background:linear-gradient(90deg,rgba(217,182,100,0) 0%,#B08B36 22%,#F3DEA6 50%,#B08B36 78%,rgba(217,182,100,0) 100%);
+  }
+  .hero-copy{position:relative;min-width:0}
+  .hero h1{
+    font-size:clamp(27px,4.6vw,42px);
+    font-weight:800;letter-spacing:-.035em;line-height:1.22;
+  }
+  .hero p{margin-top:12px;color:var(--muted);font-size:clamp(14px,1.7vw,16px);letter-spacing:-.01em}
+  .hero .btn{position:relative;flex:0 0 auto}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    border:1px solid transparent;border-radius:999px;
+    padding:13px 22px;
+    font-size:15px;font-weight:700;letter-spacing:-.01em;
+    cursor:pointer;user-select:none;
+    transition:transform .16s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease, opacity .16s ease;
+  }
+  .btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+  .btn-gold{
+    background:linear-gradient(180deg,#EBD195 0%,#D9B664 52%,#CDA64C 100%);
+    color:#1B1405;
+    box-shadow:0 8px 22px rgba(217,182,100,.18), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .btn-gold:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(217,182,100,.26)}
+  .btn-gold:active{transform:translateY(0)}
+  .btn-gold[disabled]{opacity:.75;cursor:progress;transform:none}
+  .btn-ghost{
+    background:rgba(255,255,255,.02);
+    border-color:var(--line);
+    color:var(--muted);
+    font-weight:600;font-size:14px;padding:9px 15px;
+  }
+  .btn-ghost:hover{border-color:#3b4866;color:var(--text)}
+  .btn-sm{padding:10px 18px;font-size:14px}
+
+  /* ---------- layout ---------- */
+  .grid{
+    display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);
+    gap:18px;margin-top:18px;align-items:start;
+  }
+  .col{display:grid;gap:18px;min-width:0}
+  @media (max-width:900px){
+    .grid{grid-template-columns:minmax(0,1fr)}
+  }
+
+  .card{
+    position:relative;
+    background:linear-gradient(180deg,#151C2D 0%,#111726 100%);
+    border:1px solid var(--line);
+    border-radius:var(--r-md);
+    padding:24px;
+    box-shadow:0 12px 36px rgba(0,0,0,.2);
+    min-width:0;
+  }
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .card-title{font-size:19px;font-weight:800;letter-spacing:-.02em}
+  .card-sub{color:var(--muted-2);font-size:12.5px;letter-spacing:-.005em}
+
+  /* ---------- KPI ---------- */
+  .kpi{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    padding:0;overflow:hidden;
+  }
+  .kpi-cell{padding:23px 24px 21px;border-bottom:1px solid var(--line-soft)}
+  .kpi-cell:nth-child(odd){border-right:1px solid var(--line-soft)}
+  .kpi-cell:nth-child(n+3){border-bottom:0}
+  .kpi-label{color:var(--muted);font-size:13.5px;letter-spacing:-.005em}
+  .kpi-label .tag{color:var(--muted-2)}
+  .kpi-value{
+    margin-top:9px;
+    font-size:clamp(27px,3.5vw,36px);
+    font-weight:300;letter-spacing:-.03em;line-height:1.12;
+    color:#FAFBFF;
+  }
+  .kpi-foot{margin-top:8px;color:var(--muted-2);font-size:11.5px}
+
+  /* ---------- coach ---------- */
+  .coach{overflow:hidden}
+  .coach::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:2px;
+    background:linear-gradient(90deg,rgba(217,182,100,0) 0%,#B08B36 18%,#F3DEA6 50%,#B08B36 82%,rgba(217,182,100,0) 100%);
+  }
+  .coach .card-head{padding-top:2px}
+  .coach-body{margin-top:16px}
+  .coach-lead{color:var(--muted);font-size:14.5px;line-height:1.85;letter-spacing:-.005em}
+  .coach-lead strong{color:#E7EBF5;font-weight:700}
+  .coach-note{
+    margin-top:14px;padding:11px 14px;
+    border-left:2px solid var(--gold);
+    background:rgba(217,182,100,.07);
+    border-radius:0 12px 12px 0;
+    color:#C9B98C;font-size:13px;line-height:1.7;
+  }
+  .coach-sub{
+    margin-top:22px;padding-top:18px;border-top:1px solid var(--line-soft);
+    color:var(--text);font-size:14px;font-weight:800;letter-spacing:-.01em;
+  }
+  .sug{display:grid;gap:20px;margin-top:14px;counter-reset:sug}
+  .sug li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start}
+  .sug .n{
+    display:flex;align-items:center;justify-content:center;
+    width:24px;height:24px;margin-top:2px;
+    border:1px solid rgba(217,182,100,.45);border-radius:50%;
+    color:var(--gold);font-size:12px;font-weight:700;
+    font-variant-numeric:tabular-nums;
+  }
+  .sug-title{font-size:15px;font-weight:700;line-height:1.55;letter-spacing:-.01em;color:#F4F6FA}
+  .sug-line{margin-top:7px;color:var(--muted);font-size:13px;line-height:1.75;letter-spacing:-.005em}
+  .sug-line b{color:#D8C69A;font-weight:700;margin-right:6px}
+  .coach-foot{margin-top:20px;padding-top:14px;border-top:1px solid var(--line-soft);color:var(--muted-2);font-size:12px;line-height:1.7}
+  .coach-empty{color:var(--muted);font-size:14.5px;line-height:1.8}
+  .spin{display:inline-block;width:7px;height:7px;border-radius:50%;background:#1B1405;margin-right:7px;animation:pulse 1s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+
+  /* ---------- comparison ---------- */
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .tab{
+    appearance:none;-webkit-appearance:none;
+    padding:9px 17px;border-radius:999px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.02);
+    color:var(--muted);font-size:14px;font-weight:500;letter-spacing:-.01em;
+    cursor:pointer;transition:all .16s ease;
+  }
+  .tab:hover{border-color:#3b4866;color:var(--text)}
+  .tab[aria-selected="true"]{
+    background:linear-gradient(180deg,#EBD195 0%,#D9B664 60%,#CDA64C 100%);
+    border-color:transparent;color:#1B1405;font-weight:800;
+    box-shadow:0 6px 18px rgba(217,182,100,.18);
+  }
+  .tab:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+  .cmp{margin-top:8px}
+  .cmp-row{padding:15px 0 14px;border-bottom:1px solid var(--line-soft)}
+  .cmp-row:last-child{border-bottom:0;padding-bottom:4px}
+  .cmp-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .cmp-name{min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .cmp-title{
+    display:block;color:#E6EAF4;font-size:13.5px;font-weight:600;letter-spacing:-.01em;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;
+  }
+  .cmp-value{flex:0 0 auto;color:var(--gold-hi);font-size:15px;font-weight:700;letter-spacing:-.02em}
+  .bar{height:7px;margin-top:10px;border-radius:999px;background:rgba(255,255,255,.055);overflow:hidden}
+  .bar > i{
+    display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,#8A6E2C 0%,#D9B664 100%);
+    transition:width .55s cubic-bezier(.22,.61,.36,1);
+  }
+  .cmp-row:first-child .bar > i{background:linear-gradient(90deg,#C9A24E 0%,#F5E1AB 100%);box-shadow:0 0 14px rgba(217,182,100,.35)}
+  .cmp-row:not(:first-child) .bar > i{background:linear-gradient(90deg,#4C4B45 0%,#9C8B5C 100%)}
+  .cmp-empty{color:var(--muted);font-size:14px;padding:22px 0 8px}
+
+  /* ---------- chips ---------- */
+  .chip{
+    display:inline-flex;align-items:center;
+    padding:3px 9px;border-radius:999px;
+    font-size:11.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;
+    border:1px solid transparent;
+  }
+  .chip.yt{background:rgba(226,106,106,.12);color:#F0A9A9;border-color:rgba(226,106,106,.22)}
+  .chip.ig{background:rgba(206,124,190,.12);color:#EAB3DF;border-color:rgba(206,124,190,.22)}
+  .chip.blog{background:rgba(110,160,235,.12);color:#A9C8F5;border-color:rgba(110,160,235,.22)}
+  .chip.tt{background:rgba(110,205,205,.1);color:#A3E3E1;border-color:rgba(110,205,205,.2)}
+  .chip.th{background:rgba(150,160,190,.12);color:#C3CADB;border-color:rgba(150,160,190,.22)}
+  .chip.nl{background:rgba(217,182,100,.1);color:#E2CB96;border-color:rgba(217,182,100,.22)}
+  .chip.etc{background:rgba(255,255,255,.05);color:#B8C1D4;border-color:rgba(255,255,255,.08)}
+
+  /* ---------- records ---------- */
+  .records{margin-top:18px}
+  .records-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .records-head .lead{display:flex;align-items:baseline;gap:10px}
+  .count{color:var(--muted-2);font-size:13px;font-weight:600}
+  .head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .example-note{margin-top:12px;color:var(--muted-2);font-size:12.5px}
+  .rec-list{display:grid;gap:10px;margin-top:16px}
+  .rec{
+    padding:16px 18px;border:1px solid var(--line-soft);border-radius:16px;
+    background:rgba(255,255,255,.016);
+    transition:border-color .16s ease, background .16s ease;
+  }
+  .rec:hover{border-color:#34405c;background:rgba(255,255,255,.026)}
+  .rec-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .rec-title{
+    margin-top:9px;font-size:15.5px;font-weight:700;letter-spacing:-.015em;color:#F2F4F9;
+    word-break:break-word;
+  }
+  .rec-metrics{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;
+    margin-top:14px;padding-top:13px;border-top:1px solid rgba(38,48,74,.55);
+  }
+  .rec-metrics div{min-width:0}
+  .rec-metrics b{display:block;font-size:15px;font-weight:600;letter-spacing:-.02em;color:#E9EDF6;font-variant-numeric:tabular-nums}
+  .rec-metrics span{display:block;margin-top:2px;color:var(--muted-2);font-size:11.5px}
+  .rec-del{
+    appearance:none;background:none;border:0;padding:4px 2px;cursor:pointer;
+    color:var(--muted-2);font-size:12px;letter-spacing:-.01em;border-radius:6px;
+  }
+  .rec-del:hover{color:var(--danger)}
+  .rec-del:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .empty{
+    display:grid;gap:14px;justify-items:center;
+    padding:44px 16px 36px;text-align:center;
+  }
+  .empty p{color:var(--muted);font-size:14.5px;line-height:1.8}
+  .records-foot{margin-top:16px;color:var(--muted-2);font-size:12px}
+  .foot{margin-top:24px;text-align:center;color:var(--muted-2);font-size:12px;letter-spacing:-.005em}
+
+  /* ---------- modal ---------- */
+  .modal{
+    position:fixed;inset:0;z-index:60;
+    display:none;place-items:center;
+    padding:18px;
+    background:rgba(4,7,14,.72);
+    backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  }
+  .modal.open{display:grid;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .form-card{
+    width:min(540px,100%);max-height:90vh;overflow:auto;
+    padding:26px 26px 22px;
+    animation:rise .22s cubic-bezier(.2,.7,.3,1);
+  }
+  @keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+  .form-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .form-head h2{font-size:19px;font-weight:800;letter-spacing:-.02em}
+  .form-head p{margin-top:5px;color:var(--muted);font-size:13px}
+  .x{
+    appearance:none;background:rgba(255,255,255,.04);border:1px solid var(--line);
+    width:34px;height:34px;border-radius:50%;cursor:pointer;color:var(--muted);
+    display:grid;place-items:center;font-size:16px;line-height:1;flex:0 0 auto;
+  }
+  .x:hover{color:var(--text);border-color:#3b4866}
+  .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+  .field{min-width:0}
+  .field.full{grid-column:1/-1}
+  .field label{display:block;margin-bottom:7px;color:var(--muted);font-size:12.5px;font-weight:600;letter-spacing:-.005em}
+  .field input,.field select{
+    width:100%;height:47px;
+    padding:0 13px;
+    background:#0C111D;
+    border:1px solid var(--line);border-radius:12px;
+    color:var(--text);font:inherit;font-size:15px;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .field input::placeholder{color:#5B667E}
+  .field input:focus,.field select:focus{
+    outline:none;border-color:rgba(217,182,100,.75);
+    box-shadow:0 0 0 3px rgba(217,182,100,.12);
+  }
+  .field input[type=number]{-moz-appearance:textfield;appearance:textfield}
+  .field input[type=number]::-webkit-outer-spin-button,
+  .field input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .select-wrap{position:relative}
+  .select-wrap select{appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer}
+  .select-wrap::after{
+    content:"";position:absolute;right:16px;top:50%;
+    width:7px;height:7px;margin-top:-5px;
+    border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);
+    transform:rotate(45deg);pointer-events:none;
+  }
+  .hint{margin-top:8px;color:var(--muted-2);font-size:12px;line-height:1.6}
+  .form-err{
+    display:none;margin-top:14px;padding:10px 13px;border-radius:10px;
+    background:rgba(224,138,138,.1);border:1px solid rgba(224,138,138,.28);
+    color:#F0B4B4;font-size:13px;
+  }
+  .form-err.show{display:block}
+  .form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
+  .form-actions .btn{flex:0 0 auto}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);
+    z-index:70;padding:12px 20px;border-radius:999px;
+    background:#E8D2A0;color:#1B1405;font-size:14px;font-weight:700;
+    box-shadow:0 14px 34px rgba(0,0,0,.4);
+    opacity:0;pointer-events:none;transition:opacity .2s ease, transform .2s ease;
+    max-width:calc(100vw - 36px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:560px){
+    .wrap{padding:16px 14px 64px}
+    .hero{padding:26px 22px 30px;border-radius:20px}
+    .hero .btn{width:100%;margin-top:4px}
+    .card{padding:20px 18px;border-radius:18px}
+    .kpi-cell{padding:19px 18px}
+    .kpi-value{font-size:28px}
+    .rec-metrics b{font-size:14px}
+    .form-grid{gap:12px}
+    .form-card{padding:22px 18px 18px}
+    .cmp-title{white-space:normal;line-height:1.4}
+    .cmp-name{flex-direction:column;align-items:flex-start;gap:4px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-copy">
+      <h1>콘텐츠 성과 기록기</h1>
+      <p>숫자를 입력하면 자동으로 계산돼요. 기록은 본인에게만 보여요.</p>
+    </div>
+    <button class="btn btn-gold" id="addBtn" type="button">+ 새 기록 추가</button>
+  </header>
+
+  <main>
+    <div class="grid">
+      <div class="col">
+        <section class="card kpi" id="kpi" aria-label="성과 요약"></section>
+
+        <section class="card coach" aria-labelledby="coachTitle">
+          <div class="card-head">
+            <h2 class="card-title" id="coachTitle">AI 마케팅 코치</h2>
+            <button class="btn btn-gold btn-sm" id="coachBtn" type="button">분석하기</button>
+          </div>
+          <div class="coach-body" id="coachBody" aria-live="polite">
+            <p class="coach-lead">분석하기를 누르면 지금 기록된 수치로 채널별 강점과 다음 실험을 정리해 드려요.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="card" aria-labelledby="cmpTitle">
+          <div class="card-head">
+            <h2 class="card-title" id="cmpTitle">콘텐츠별 비교</h2>
+          </div>
+          <div class="tabs" id="tabs" role="tablist" aria-label="비교 지표">
+            <button class="tab" type="button" role="tab" data-metric="조회수" aria-selected="true">조회수</button>
+            <button class="tab" type="button" role="tab" data-metric="반응률" aria-selected="false">반응률</button>
+            <button class="tab" type="button" role="tab" data-metric="저장률" aria-selected="false">저장률</button>
+            <button class="tab" type="button" role="tab" data-metric="클릭률" aria-selected="false">클릭률</button>
+          </div>
+          <div class="cmp" id="cmpBody"></div>
+        </section>
+      </div>
+    </div>
+
+    <section class="card records" aria-labelledby="recTitle">
+      <div class="records-head">
+        <div class="lead">
+          <h2 class="card-title" id="recTitle">기록</h2>
+          <span class="count" id="recCount"></span>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-ghost" id="resetBtn" type="button">예시 초기화</button>
+          <button class="btn btn-gold btn-sm" id="addBtn2" type="button">+ 기록 추가</button>
+        </div>
+      </div>
+      <p class="example-note" id="exampleNote" hidden>아래는 예시 데이터예요. 첫 기록을 추가하면 사라져요.</p>
+      <div id="recBody"></div>
+      <p class="records-foot">기록은 이 브라우저에만 저장돼요. 서버로 보내지 않아요.</p>
+    </section>
+  </main>
+
+  <p class="foot">콘텐츠 성과 기록기 · 로그인 없이 바로 체험</p>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <form class="form-card card" id="form" novalidate>
+    <div class="form-head">
+      <div>
+        <h2 id="modalTitle">새 기록 추가</h2>
+        <p>채널과 숫자만 넣으면 비율은 자동으로 계산돼요.</p>
+      </div>
+      <button class="x" id="closeBtn" type="button" aria-label="닫기">✕</button>
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="fChannel">채널</label>
+        <div class="select-wrap">
+          <select id="fChannel" name="channel">
+            <option value="유튜브">유튜브</option>
+            <option value="인스타그램">인스타그램</option>
+            <option value="블로그">블로그</option>
+            <option value="틱톡">틱톡</option>
+            <option value="스레드">스레드</option>
+            <option value="뉴스레터">뉴스레터</option>
+            <option value="기타">기타</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="fViews">조회수</label>
+        <input id="fViews" name="views" type="number" inputmode="numeric" min="0" step="1" placeholder="예: 3200">
+      </div>
+
+      <div class="field full">
+        <label for="fTitle">콘텐츠 제목</label>
+        <input id="fTitle" name="title" type="text" maxlength="80" placeholder="예: 겨울 보습 루틴 3단계" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <label for="fReactions">반응수 <span style="color:var(--muted-2);font-weight:500">(좋아요·댓글 등)</span></label>
+        <input id="fReactions" name="reactions" type="number" inputmode="numeric" min="0" step="1" placeholder="0">
+      </div>
+
+      <div class="field">
+        <label for="fSaves">저장수</label>
+        <input id="fSaves" name="saves" type="number" inputmode="numeric" min="0" step="1" placeholder="0">
+      </div>
+
+      <div class="field">
+        <label for="fClicks">클릭수</label>
+        <input id="fClicks" name="clicks" type="number" inputmode="numeric" min="0" step="1" placeholder="0">
+      </div>
+    </div>
+
+    <p class="hint">반응·저장·클릭은 비워두면 0으로 기록돼요.</p>
+    <p class="form-err" id="formErr" role="alert"></p>
+
+    <div class="form-actions">
+      <button class="btn btn-ghost" id="cancelBtn" type="button">취소</button>
+      <button class="btn btn-gold" type="submit">저장</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var KEY = 'content-tracker-v1';
+  var CHANNELS = ['유튜브','인스타그램','블로그','틱톡','스레드','뉴스레터','기타'];
+  var CHANNEL_CLASS = {'유튜브':'yt','인스타그램':'ig','블로그':'blog','틱톡':'tt','스레드':'th','뉴스레터':'nl','기타':'etc'};
+  var EXAMPLE = [
+    {channel:'유튜브', title:'겨울 코트 스타일링 5가지', views:8700, reactions:542, saves:87, clicks:104},
+    {channel:'인스타그램', title:'겨울 보습 루틴 3단계', views:3200, reactions:406, saves:145, clicks:67},
+    {channel:'블로그', title:'남자 겨울 아우터 총정리', views:1450, reactions:187, saves:30, clicks:96}
+  ];
+
+  var els = {
+    kpi: document.getElementById('kpi'),
+    coachBtn: document.getElementById('coachBtn'),
+    coachBody: document.getElementById('coachBody'),
+    tabs: document.getElementById('tabs'),
+    cmpBody: document.getElementById('cmpBody'),
+    recBody: document.getElementById('recBody'),
+    recCount: document.getElementById('recCount'),
+    exampleNote: document.getElementById('exampleNote'),
+    resetBtn: document.getElementById('resetBtn'),
+    addBtn: document.getElementById('addBtn'),
+    addBtn2: document.getElementById('addBtn2'),
+    modal: document.getElementById('modal'),
+    form: document.getElementById('form'),
+    formErr: document.getElementById('formErr'),
+    toast: document.getElementById('toast')
+  };
+
+  var state = loadState();
+  var metric = '조회수';
+  var coachRan = false;
+  var coachTimer = null;
+  var lastFocus = null;
+
+  /* ---------- helpers ---------- */
+  function uid(){ return Math.random().toString(36).slice(2,9) + Date.now().toString(36); }
+
+  function toCount(v){
+    var n = Number(v);
+    if (!isFinite(n) || n < 0) return 0;
+    return Math.floor(n);
+  }
+
+  function normalizeRecord(r){
+    if (!r || typeof r !== 'object') return null;
+    var title = (typeof r.title === 'string' ? r.title : '').trim();
+    if (!title) return null;
+    var channel = CHANNELS.indexOf(r.channel) >= 0 ? r.channel : '기타';
+    return {
+      id: (typeof r.id === 'string' && r.id) ? r.id : uid(),
+      channel: channel,
+      title: title.slice(0,80),
+      views: toCount(r.views),
+      reactions: toCount(r.reactions),
+      saves: toCount(r.saves),
+      clicks: toCount(r.clicks)
+    };
+  }
+
+  function exampleRecords(){
+    return EXAMPLE.map(function(r){
+      var c = Object.assign({}, r);
+      c.id = uid();
+      return c;
+    });
+  }
+
+  function loadState(){
+    try {
+      var raw = window.localStorage.getItem(KEY);
+      if (raw) {
+        var p = JSON.parse(raw);
+        if (p && Array.isArray(p.records)) {
+          return {
+            records: p.records.map(normalizeRecord).filter(Boolean),
+            isExample: !!p.isExample
+          };
+        }
+      }
+    } catch(e) {}
+    return { records: exampleRecords(), isExample: true };
+  }
+
+  function saveState(){
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify({
+        records: state.records,
+        isExample: state.isExample,
+        savedAt: new Date().toISOString()
+      }));
+    } catch(e) {}
+  }
+
+  function num(v){
+    v = Number(v);
+    if (!isFinite(v)) return '0';
+    return v.toLocaleString('ko-KR');
+  }
+
+  function rate(part, whole){
+    if (!whole || whole <= 0) return 0;
+    return (part / whole) * 100;
+  }
+
+  function pct(v, digits){
+    if (digits === undefined) digits = 1;
+    if (!isFinite(v) || v < 0) v = 0;
+    var factor = Math.pow(10, digits);
+    return (Math.round(v * factor) / factor).toFixed(digits) + '%';
+  }
+
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;')
+      .replace(/'/g,'&#39;');
+  }
+
+  function chip(channel){
+    var cls = CHANNEL_CLASS[channel] || 'etc';
+    return '<span class="chip ' + cls + '">' + esc(channel) + '</span>';
+  }
+
+  function sumTotals(records){
+    return records.reduce(function(t, r){
+      t.views += r.views;
+      t.reactions += r.reactions;
+      t.saves += r.saves;
+      t.clicks += r.clicks;
+      return t;
+    }, {views:0, reactions:0, saves:0, clicks:0});
+  }
+
+  function recordRates(r){
+    return {
+      reaction: rate(r.reactions, r.views),
+      save: rate(r.saves, r.views),
+      click: rate(r.clicks, r.views)
+    };
+  }
+
+  function channelStats(records){
+    var map = {};
+    var order = [];
+    records.forEach(function(r){
+      if (!map[r.channel]) {
+        map[r.channel] = { channel: r.channel, views:0, reactions:0, saves:0, clicks:0, items: [] };
+        order.push(r.channel);
+      }
+      var c = map[r.channel];
+      c.views += r.views;
+      c.reactions += r.reactions;
+      c.saves += r.saves;
+      c.clicks += r.clicks;
+      c.items.push(r);
+    });
+    return order.map(function(k){
+      var c = map[k];
+      c.reactionRate = rate(c.reactions, c.views);
+      c.saveRate = rate(c.saves, c.views);
+      c.clickRate = rate(c.clicks, c.views);
+      return c;
+    }).filter(function(c){ return c.views > 0; });
+  }
+
+  function sortDesc(list, key){
+    return list.slice().sort(function(a,b){
+      return (b[key] - a[key]) || (b.views - a.views);
+    });
+  }
+
+  function topItemInChannel(c, key){
+    var items = c.items.filter(function(r){ return r.views > 0; }).map(function(r){
+      var m = recordRates(r);
+      return { r: r, value: (key === 'reaction' ? m.reaction : key === 'save' ? m.save : m.click) };
+    });
+    items.sort(function(a,b){ return b.value - a.value; });
+    return items.length ? items[0] : null;
+  }
+
+  /* ---------- render: KPI ---------- */
+  function renderKpi(){
+    var t = sumTotals(state.records);
+    var n = state.records.length;
+    var tag = state.isExample ? ' <span class="tag">(예시)</span>' : '';
+    els.kpi.innerHTML =
+      cell('콘텐츠 수' + tag, (n > 0 ? num(n) + '개' : '0개'), n > 0 ? '지금 기록된 콘텐츠' : '첫 기록을 추가해 보세요') +
+      cell('총 조회수', num(t.views), n > 0 ? '전체 채널 합계' : '') +
+      cell('전체 반응률', pct(rate(t.reactions, t.views)), '반응수 ÷ 조회수') +
+      cell('전체 클릭률', pct(rate(t.clicks, t.views)), '클릭수 ÷ 조회수');
+
+    function cell(label, value, foot){
+      return '<div class="kpi-cell">' +
+        '<div class="kpi-label">' + label + '</div>' +
+        '<div class="kpi-value num">' + value + '</div>' +
+        '<div class="kpi-foot">' + (foot || '') + '</div>' +
+      '</div>';
+    }
+  }
+
+  /* ---------- render: comparison ---------- */
+  function metricValue(r, m){
+    var rates = recordRates(r);
+    if (m === '조회수') return r.views;
+    if (m === '반응률') return rates.reaction;
+    if (m === '저장률') return rates.save;
+    return rates.click;
+  }
+
+  function metricLabel(v, m){
+    if (m === '조회수') return num(v);
+    return pct(v);
+  }
+
+  function renderTabs(){
+    var tabs = els.tabs.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++){
+      var on = tabs[i].getAttribute('data-metric') === metric;
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+  }
+
+  function renderComparison(){
+    renderTabs();
+    if (!state.records.length){
+      els.cmpBody.innerHTML = '<p class="cmp-empty">기록이 없어 비교할 콘텐츠가 없어요.</p>';
+      return;
+    }
+    var rows = state.records.map(function(r){
+      return { r: r, v: metricValue(r, metric) };
+    }).sort(function(a,b){
+      return (b.v - a.v) || (b.r.views - a.r.views);
+    });
+    var max = rows.reduce(function(mx, x){ return Math.max(mx, x.v); }, 0);
+    if (max <= 0) max = 1;
+
+    els.cmpBody.innerHTML = rows.map(function(x){
+      var w = x.v > 0 ? Math.max((x.v / max) * 100, 2) : 0;
+      return '<div class="cmp-row">' +
+        '<div class="cmp-top">' +
+          '<div class="cmp-name">' + chip(x.r.channel) +
+            '<span class="cmp-title" title="' + esc(x.r.title) + '">' + esc(x.r.title) + '</span>' +
+          '</div>' +
+          '<div class="cmp-value num">' + metricLabel(x.v, metric) + '</div>' +
+        '</div>' +
+        '<div class="bar" aria-hidden="true"><i style="width:' + w.toFixed(2) + '%"></i></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  /* ---------- render: records ---------- */
+  function renderRecords(){
+    var n = state.records.length;
+    els.recCount.textContent = n + '개';
+    els.exampleNote.hidden = !state.isExample;
+    els.resetBtn.hidden = state.isExample;
+
+    if (!n){
+      els.recBody.innerHTML =
+        '<div class="empty">' +
+          '<p>아직 기록이 없어요.<br>첫 콘텐츠의 숫자를 넣으면 지표와 비교가 바로 시작돼요.</p>' +
+          '<button class="btn btn-gold" type="button" data-action="add">+ 새 기록 추가</button>' +
+        '</div>';
+      return;
+    }
+
+    var items = state.records.slice().reverse();
+    els.recBody.innerHTML = '<ul class="rec-list">' + items.map(function(r){
+      var m = recordRates(r);
+      return '<li class="rec">' +
+        '<div class="rec-head">' + chip(r.channel) +
+          '<button class="rec-del" type="button" data-del="' + esc(r.id) + '" aria-label="' + esc(r.title) + ' 기록 삭제">삭제</button>' +
+        '</div>' +
+        '<div class="rec-title">' + esc(r.title) + '</div>' +
+        '<div class="rec-metrics">' +
+          '<div><b class="num">' + num(r.views) + '</b><span>조회수</span></div>' +
+          '<div><b class="num">' + pct(m.reaction) + '</b><span>반응률</span></div>' +
+          '<div><b class="num">' + pct(m.save) + '</b><span>저장률</span></div>' +
+          '<div><b class="num">' + pct(m.click) + '</b><span>클릭률</span></div>' +
+        '</div>' +
+      '</li>';
+    }).join('') + '</ul>';
+  }
+
+  /* ---------- AI coach ---------- */
+  function coachIdle(){
+    coachRan = false;
+    els.coachBtn.textContent = '분석하기';
+    els.coachBtn.disabled = false;
+    els.coachBody.innerHTML = '<p class="coach-lead">분석하기를 누르면 지금 기록된 수치로 채널별 강점과 다음 실험을 정리해 드려요.</p>';
+  }
+
+  function analysisHtml(){
+    var records = state.records;
+    var n = records.length;
+    if (!n){
+      return '<p class="coach-empty">분석할 기록이 없어요. <strong>+ 새 기록 추가</strong>로 첫 콘텐츠를 넣어 주세요.</p>';
+    }
+
+    var t = sumTotals(records);
+    if (t.views <= 0){
+      return '<p class="coach-empty">조회수가 0이라 비율을 계산할 수 없어요. 조회수를 입력하면 바로 분석해 드릴게요.</p>';
+    }
+
+    var chs = channelStats(records);
+    var byViews = sortDesc(chs, 'views');
+    var byReaction = sortDesc(chs, 'reactionRate');
+    var bySave = sortDesc(chs, 'saveRate');
+    var byClick = sortDesc(chs, 'clickRate');
+
+    var totalReaction = rate(t.reactions, t.views);
+    var totalClick = rate(t.clicks, t.views);
+    var share = byViews.length ? (byViews[0].views / t.views) * 100 : 0;
+
+    var lead = '<p class="coach-lead">' +
+      '<strong>' + n + '개 콘텐츠</strong>의 총 조회수는 <strong>' + num(t.views) + '회</strong>, ' +
+      '전체 반응률 ' + pct(totalReaction) + '·클릭률 ' + pct(totalClick) + '입니다. ';
+
+    var weakReaction = byReaction[byReaction.length - 1];
+    var weakClick = byClick[byClick.length - 1];
+    var strongestClick = byClick[0];
+
+    if (chs.length > 1){
+      lead += '조회수는 ' + esc(byViews[0].channel) + '(' + num(byViews[0].views) + '회, 전체의 ' + pct(share, 0) + ')가 가장 많이 끌었고, ' +
+        '반응률 1위는 ' + esc(byReaction[0].channel) + ' ' + pct(byReaction[0].reactionRate) + ', ' +
+        '저장률 1위는 ' + esc(bySave[0].channel) + ' ' + pct(bySave[0].saveRate) + ', ' +
+        '클릭률 1위는 ' + esc(byClick[0].channel) + ' ' + pct(byClick[0].clickRate) + '입니다. ';
+      if (weakClick.channel === byViews[0].channel && weakClick.clickRate < strongestClick.clickRate){
+        lead += '조회수가 가장 큰 ' + esc(weakClick.channel) + '의 클릭률이 ' + pct(weakClick.clickRate) + '로 가장 낮아, 노출에 비해 다음 행동으로 이어지는 힘이 약합니다. ';
+      } else if (weakClick.clickRate < strongestClick.clickRate){
+        lead += '반대로 ' + esc(weakClick.channel) + '은 클릭률 ' + pct(weakClick.clickRate) + '로 가장 낮습니다. ';
+      }
+      if (weakReaction.channel !== byReaction[0].channel){
+        lead += esc(weakReaction.channel) + '의 반응률은 ' + pct(weakReaction.reactionRate) + '로 가장 낮아 반응을 부르는 도입부가 약했습니다.';
+      }
+    } else {
+      lead += '채널이 하나라 채널 간 비교 대신 콘텐츠별 편차로 보겠습니다. ';
+      if (n > 1){
+        var items = records.filter(function(r){ return r.views > 0; }).map(function(r){
+          var m = recordRates(r);
+          return {r:r, reaction:m.reaction, save:m.save, click:m.click};
+        });
+        var bestClick = sortDesc(items, 'click')[0];
+        var worstClick = sortDesc(items, 'click')[items.length - 1];
+        if (bestClick && worstClick && bestClick.r.id !== worstClick.r.id){
+          lead += '클릭률은 “' + esc(bestClick.r.title) + '” ' + pct(bestClick.click) + ' vs “' + esc(worstClick.r.title) + '” ' + pct(worstClick.click) + '로 갈렸습니다.';
+        }
+      } else {
+        lead += '콘텐츠가 1개뿐이라 편차를 볼 수 없어요. 2~3개를 더 기록하면 비교가 시작됩니다.';
+      }
+    }
+    lead += '</p>';
+
+    var note = '<div class="coach-note">' +
+      (n <= 3
+        ? '표본 안내: ' + n + '개 콘텐츠뿐이라 확정적인 결론은 어렵고, 아래 분석은 모두 <strong>가설</strong>로 봐주세요.'
+        : n + '개 콘텐츠 기준입니다. 채널별 표본이 적은 항목은 가설로 봐주세요.') +
+      '</div>';
+
+    /* suggestion 1: 저장(다시 보기) 포맷 */
+    var rateItems = records.filter(function(r){ return r.views > 0; }).map(function(r){
+      var m = recordRates(r);
+      return {r:r, reaction:m.reaction, save:m.save, click:m.click};
+    });
+    var saves = [];
+
+    if (rateItems.length){
+      var saveSorted = sortDesc(rateItems, 'save');
+      var saveHero = saveSorted[0];
+      if (saveHero && saveHero.r.saves > 0){
+        var others = saveSorted.slice(1).filter(function(x){ return x.r.id !== saveHero.r.id; });
+        var otherText = others.slice(0,2).map(function(x){
+          return esc(x.r.channel) + ' ' + pct(x.save);
+        }).join(', ');
+        saves.push({
+          title: esc(saveHero.r.channel) + '의 “' + esc(saveHero.r.title) + '” 포맷을 반복해 보세요',
+          evidence: '“' + esc(saveHero.r.title) + '”의 저장률이 ' + pct(saveHero.save) + '(' + num(saveHero.r.saves) + '회)로 ' +
+            (otherText ? otherText + '보다 높습니다.' : '기록 중 가장 높습니다.'),
+          action: '다음 ' + esc(saveHero.r.channel) + ' 콘텐츠도 나중에 다시 볼 만한 목록·단계 구조로 만들고, 마지막에 “저장해두고 따라 해보세요” 한 줄을 넣어 보세요. 목표는 저장률 ' + pct(saveHero.save * 1.2) + ' 이상입니다.'
+        });
+      }
+    }
+
+    /* suggestion 2: 클릭 전환 누수 */
+    var leak = null;
+    if (chs.length > 1){
+      leak = byClick[byClick.length - 1];
+    } else if (rateItems.length > 1){
+      var clickAsc = sortDesc(rateItems, 'click').reverse();
+      leak = { channel: clickAsc[0].r.channel, views: clickAsc[0].r.views, clicks: clickAsc[0].r.clicks, clickRate: clickAsc[0].click };
+    }
+    if (leak && leak.clickRate < totalClick){
+      var gap = '조회수 ' + num(leak.views) + '회 중 클릭은 ' + num(leak.clicks) + '회입니다.';
+      if (chs.length > 1 && leak.channel === byViews[0].channel){
+        gap = '조회수 1위 채널인데 ' + gap;
+      }
+      saves.push({
+        title: esc(leak.channel) + '의 클릭 전환을 한 곳으로 모아 보세요',
+        evidence: '클릭률 ' + pct(leak.clickRate) + '로 가장 낮습니다. ' + gap,
+        action: '다음 ' + esc(leak.channel) + ' 콘텐츠 2~3개는 설명 첫 줄과 고정 댓글에 링크를 하나만 두고, 클릭률 ' +
+          pct(Math.max(totalClick, leak.clickRate * 1.6)) + ' 이상을 목표로 비교해 보세요.'
+      });
+    }
+
+    /* suggestion 3: 다음 실험 */
+    if (rateItems.length){
+      var clickSorted = sortDesc(rateItems, 'click');
+      var clickHero = clickSorted[0];
+      var reach = chs.length ? byViews[0] : null;
+      if (clickHero && reach){
+        if (reach.channel !== clickHero.r.channel){
+          var reachStats = { channel: reach.channel, clickRate: reach.clickRate };
+          var target = Math.max(totalClick, reachStats.clickRate * 1.4);
+          saves.push({
+            title: esc(clickHero.r.channel) + '에서 통한 방식을 ' + esc(reach.channel) + '에 옮겨 시험해 보세요',
+            evidence: '클릭률은 ' + esc(clickHero.r.channel) + ' ' + pct(clickHero.click) + ' vs ' + esc(reach.channel) + ' ' + pct(reachStats.clickRate) + '입니다.',
+            action: '다음 ' + esc(reach.channel) + ' 콘텐츠 1~2개는 “' + esc(clickHero.r.title) + '”의 구성(제목의 약속 → 도입 → 하나의 다음 행동)을 그대로 옮겨, 클릭률이 ' + pct(reachStats.clickRate) + ' → ' + pct(target) + '로 오르는지 비교해 보세요.'
+          });
+        } else if (n > 1){
+          var second = clickSorted[1];
+          if (second){
+            saves.push({
+              title: '가장 잘 된 “' + esc(clickHero.r.title) + '”의 도입부를 다음 편에 그대로 적용해 보세요',
+              evidence: '같은 ' + esc(clickHero.r.channel) + ' 안에서도 클릭률이 ' + pct(clickHero.click) + ' vs ' + pct(second.click) + '로 갈렸습니다.',
+              action: '다음 ' + esc(clickHero.r.channel) + ' 콘텐츠는 “' + esc(clickHero.r.title) + '”처럼 첫 줄에서 얻을 것을 먼저 약속하고, 클릭률 ' + pct(totalClick) + ' 이상을 목표로 2~3개를 비교해 보세요.'
+            });
+          }
+        }
+      }
+    }
+
+    var sugHtml = '';
+    if (saves.length){
+      sugHtml = '<div class="coach-sub">다음 실험 제안</div><ol class="sug">' +
+        saves.slice(0,3).map(function(s, i){
+          return '<li>' +
+            '<span class="n">' + (i + 1) + '</span>' +
+            '<div>' +
+              '<div class="sug-title">' + s.title + '</div>' +
+              '<p class="sug-line"><b>근거</b>' + s.evidence + '</p>' +
+              '<p class="sug-line"><b>실행</b>' + s.action + '</p>' +
+            '</div>' +
+          '</li>';
+        }).join('') + '</ol>';
+    }
+
+    return lead + note + sugHtml +
+      '<p class="coach-foot">AI 의견이니 참고용으로 보고, 직접 실험해서 확인하세요.</p>';
+  }
+
+  function runCoach(immediate){
+    if (!state.records.length){
+      coachRan = false;
+      els.coachBtn.textContent = '분석하기';
+      els.coachBtn.disabled = false;
+      els.coachBody.innerHTML = '<p class="coach-empty">분석할 기록이 없어요. <strong>+ 새 기록 추가</strong>로 첫 콘텐츠를 넣어 주세요.</p>';
+      return;
+    }
+    window.clearTimeout(coachTimer);
+    els.coachBtn.disabled = true;
+    els.coachBtn.textContent = immediate ? '다시 분석' : '분석 중...';
+    if (!immediate){
+      els.coachBody.innerHTML = '<p class="coach-lead"><span class="spin"></span>수치를 읽고 있어요. 잠시만 기다려 주세요.</p>';
+    }
+    coachTimer = window.setTimeout(function(){
+      els.coachBody.innerHTML = analysisHtml();
+      els.coachBtn.disabled = false;
+      els.coachBtn.textContent = '다시 분석';
+      coachRan = true;
+    }, immediate ? 0 : 750);
+  }
+
+  /* ---------- render all ---------- */
+  function renderAll(){
+    renderKpi();
+    renderComparison();
+    renderRecords();
+  }
+
+  function refreshAfterChange(){
+    saveState();
+    renderAll();
+    if (coachRan) runCoach(true);
+  }
+
+  /* ---------- modal ---------- */
+  function openModal(){
+    lastFocus = document.activeElement;
+    els.form.reset();
+    els.formErr.classList.remove('show');
+    els.formErr.textContent = '';
+    els.modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    window.setTimeout(function(){
+      var t = document.getElementById('fTitle');
+      if (t) t.focus();
+    }, 40);
+  }
+
+  function closeModal(){
+    els.modal.classList.remove('open');
+    document.body.style.overflow = '';
+    if (lastFocus && typeof lastFocus.focus === 'function') {
+      try { lastFocus.focus(); } catch(e) {}
+    }
+  }
+
+  function showError(msg){
+    els.formErr.textContent = msg;
+    els.formErr.classList.add('show');
+  }
+
+  function showToast(msg){
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    window.clearTimeout(showToast.timer);
+    showToast.timer = window.setTimeout(function(){
+      els.toast.classList.remove('show');
+    }, 2200);
+  }
+
+  function handleSubmit(e){
+    e.preventDefault();
+    var title = document.getElementById('fTitle').value.trim();
+    var channel = document.getElementById('fChannel').value;
+    var viewsRaw = document.getElementById('fViews').value.trim();
+    var reactionsRaw = document.getElementById('fReactions').value.trim();
+    var savesRaw = document.getElementById('fSaves').value.trim();
+    var clicksRaw = document.getElementById('fClicks').value.trim();
+
+    if (!title){
+      showError('콘텐츠 제목을 입력해 주세요.');
+      document.getElementById('fTitle').focus();
+      return;
+    }
+    if (viewsRaw === ''){
+      showError('조회수를 입력해 주세요. (아직 없다면 0)');
+      document.getElementById('fViews').focus();
+      return;
+    }
+    var views = Number(viewsRaw);
+    if (!isFinite(views) || views < 0){
+      showError('조회수는 0 이상의 숫자로 입력해 주세요.');
+      document.getElementById('fViews').focus();
+      return;
+    }
+    var reactions = reactionsRaw === '' ? 0 : Number(reactionsRaw);
+    var savesN = savesRaw === '' ? 0 : Number(savesRaw);
+    var clicks = clicksRaw === '' ? 0 : Number(clicksRaw);
+    if (![reactions, savesN, clicks].every(function(v){ return isFinite(v) && v >= 0; })){
+      showError('반응·저장·클릭은 0 이상의 숫자로 입력해 주세요.');
+      return;
+    }
+    if (views > 0 && (reactions > views || savesN > views || clicks > views)){
+      showError('반응·저장·클릭 수가 조회수보다 클 수 없어요. 숫자를 다시 확인해 주세요.');
+      return;
+    }
+
+    if (state.isExample) {
+      state.records = [];
+      state.isExample = false;
+    }
+
+    state.records.push({
+      id: uid(),
+      channel: CHANNELS.indexOf(channel) >= 0 ? channel : '기타',
+      title: title.slice(0,80),
+      views: Math.floor(views),
+      reactions: Math.floor(reactions),
+      saves: Math.floor(savesN),
+      clicks: Math.floor(clicks)
+    });
+
+    closeModal();
+    refreshAfterChange();
+    showToast('기록을 추가했어요');
+  }
+
+  /* ---------- events ---------- */
+  els.addBtn.addEventListener('click', openModal);
+  els.addBtn2.addEventListener('click', openModal);
+  document.getElementById('closeBtn').addEventListener('click', closeModal);
+  document.getElementById('cancelBtn').addEventListener('click', closeModal);
+  els.form.addEventListener('submit', handleSubmit);
+
+  els.modal.addEventListener('click', function(e){
+    if (e.target === els.modal) closeModal();
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && els.modal.classList.contains('open')) closeModal();
+  });
+
+  els.coachBtn.addEventListener('click', function(){
+    runCoach(false);
+  });
+
+  els.tabs.addEventListener('click', function(e){
+    var btn = e.target.closest ? e.target.closest('.tab') : null;
+    if (!btn) return;
+    var m = btn.getAttribute('data-metric');
+    if (!m || m === metric) return;
+    metric = m;
+    renderComparison();
+  });
+
+  els.recBody.addEventListener('click', function(e){
+    var add = e.target.closest ? e.target.closest('[data-action="add"]') : null;
+    if (add){ openModal(); return; }
+    var del = e.target.closest ? e.target.closest('[data-del]') : null;
+    if (!del) return;
+    var id = del.getAttribute('data-del');
+    var rec = state.records.filter(function(r){ return r.id === id; })[0];
+    if (!rec) return;
+    if (!window.confirm('“' + rec.title + '” 기록을 삭제할까요?')) return;
+    state.records = state.records.filter(function(r){ return r.id !== id; });
+    state.isExample = false;
+    refreshAfterChange();
+    showToast('기록을 삭제했어요');
+  });
+
+  els.resetBtn.addEventListener('click', function(){
+    if (!state.isExample && state.records.length){
+      if (!window.confirm('저장한 기록을 모두 지우고 예시 데이터로 되돌릴까요?')) return;
+    }
+    state.records = exampleRecords();
+    state.isExample = true;
+    coachIdle();
+    refreshAfterChange();
+    showToast('예시 데이터로 되돌렸어요');
+  });
+
+  /* ---------- init ---------- */
+  renderAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>XIO — Y2K WIRE 01 Brand Campaign Film</title>
+<meta name="description" content="XIO Y2K WIRE 01 브랜드 캠페인 필름 (12s, 9:16)" />
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: #0a0a0a;
+    color: #efefef;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue",
+                 "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100svh;
+    padding: max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
+    overflow: hidden;
+  }
+  .top {
+    position: fixed;
+    top: max(16px, env(safe-area-inset-top));
+    left: 0; right: 0;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .tag {
+    font-size: 10px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: #8a8a8a;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .dot { width: 5px; height: 5px; border-radius: 50%; background: #e52521; display: inline-block; }
+  .stage {
+    position: relative;
+    height: min(calc(100svh - 132px), calc((100vw - 36px) * 16 / 9));
+    aspect-ratio: 9 / 16;
+    max-width: 100%;
+    background: #000;
+    border: 1px solid #1f1f1f;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,.8);
+  }
+  video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #000;
+  }
+  .play {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,.32);
+    border: 0;
+    cursor: pointer;
+  }
+  .play.show { display: flex; }
+  .play span {
+    width: 62px; height: 62px; border-radius: 50%;
+    border: 1px solid rgba(239,239,239,.7);
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(10,10,10,.45);
+    backdrop-filter: blur(4px);
+  }
+  .play svg { width: 20px; height: 20px; fill: #efefef; margin-left: 3px; }
+  .caption {
+    margin-top: 16px;
+    text-align: center;
+    line-height: 1.5;
+  }
+  .caption strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #efefef;
+  }
+  .caption small {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: #7d7d7d;
+    text-transform: uppercase;
+  }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; height: 2px; background: #141414; }
+  .bar i { display: block; height: 100%; width: 0; background: #e52521; transition: width .12s linear; }
+</style>
+</head>
+<body>
+  <div class="top"><div class="tag"><span class="dot"></span>XIO · FILM</div></div>
+
+  <div class="stage">
+    <video id="film" src="xio_wind_gaze_master.mp4" poster="poster.jpg"
+           playsinline webkit-playsinline muted loop preload="auto"
+           controls controlslist="nodownload" disablepictureinpicture
+           aria-label="XIO Y2K WIRE 01 Brand Campaign Film"></video>
+    <button class="play" id="play" aria-label="재생">
+      <span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+    </button>
+  </div>
+
+  <div class="caption">
+    <strong>XIO · Y2K WIRE 01 Brand Campaign Film</strong>
+    <small>12s · 9:16 · Directed &amp; Produced in-house</small>
+  </div>
+
+  <div class="bar"><i id="prog"></i></div>
+
+<script>
+  var v = document.getElementById('film');
+  var btn = document.getElementById('play');
+  var prog = document.getElementById('prog');
+
+  function sync() { btn.classList.toggle('show', v.paused); }
+  v.addEventListener('pause', sync);
+  v.addEventListener('play', sync);
+  v.addEventListener('timeupdate', function () {
+    if (v.duration) prog.style.width = (v.currentTime / v.duration * 100) + '%';
+  });
+  btn.addEventListener('click', function () { v.play(); });
+
+  var p = v.play();
+  if (p && p.catch) p.catch(function () { btn.classList.add('show'); });
+  sync();
+</script>
+</body>
+</html>

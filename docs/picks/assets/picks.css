@@ -572,6 +572,8 @@ img {
 
 @media (max-width: 640px) {
   .table-hint { display: block; }
+  /* 넓은 표는 가로로 스크롤되므로 caption이 표 너비를 따라가다 잘리지 않게 화면 폭에 맞춘다 */
+  .table-wrap caption { width: calc(100vw - 66px); }
 }
 
 /* ── 본문 보조 ─────────────────────────────── */
@@ -650,7 +652,8 @@ img {
 
 .cta-btn:hover { background: var(--accent-ink); }
 
-.cta-note {
+.cta-note,
+.article-body .cta-note {
   margin: 10px 0 0;
   color: var(--sub);
   font-size: 0.77rem;

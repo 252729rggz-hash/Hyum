@@ -556,7 +556,11 @@ img {
 }
 .table-wrap .wrap-cell { white-space: normal; min-width: 110px; }
 
-.table-wrap--wide table { min-width: 640px; }
+.table-wrap--wide table { min-width: 600px; font-size: 0.82rem; }
+.table-wrap--wide th,
+.table-wrap--wide td { white-space: normal; }
+.table-wrap--wide thead th { white-space: nowrap; }
+.table-wrap--wide tbody th { min-width: 112px; }
 
 /* ── 본문 보조 ─────────────────────────────── */
 

@@ -1,0 +1,171 @@
+<!doctype html>
+<!--
+  Hyum Picks 새 글 템플릿 (이 파일은 밑줄로 시작해서 GitHub Pages에 올라가지 않습니다)
+  사용법:
+  1) 이 파일을 복사해 docs/picks/<영문-슬러그>.html 로 저장합니다.
+  2) %%...%% 로 표시된 자리를 모두 채웁니다.
+     - %%TITLE%%            : 글 제목 (H1, <title> 앞부분, OG/Twitter 제목)
+     - %%META_DESCRIPTION%% : 검색 결과에 보일 1~2문장 설명 (150자 안팎)
+     - %%SLUG%%             : 파일 이름 (예: winter-essentials-3.html)
+     - %%CATEGORY%%         : 카테고리 (예: 간편식 · 단백질 / 자취 · 계절템)
+     - %%DATE%%             : 2026-12-22 형식 / %%DATE_DOT%% : 2026. 12. 22 형식
+     - %%ISO_TIME%%         : 2026-12-22T10:00:00+09:00 형식
+     - %%READ_MIN%%         : 읽는 데 걸리는 분 (대략 글자 수 ÷ 350)
+     - %%OG_IMAGE%%         : assets/og-cover.png 또는 직접 만든 1200×630 이미지 경로
+     - %%DEK%%              : 제목 아래 한 줄 요약
+     - %%BODY%%             : 본문 (h2/p/ul/div.table-wrap 등)
+     - %%CTA_TITLE%% / %%CTA_URL%% / %%CTA_SUB%% : 쿠팡 버튼 (없으면 CTA 카드와 대가성 문구를 빼도 되지만, 링크가 있으면 반드시 하단 문구를 넣습니다)
+     - %%REVIEW_*%%         : 함께 읽을 다른 글 제목/카테고리/링크
+  3) index.html 의 <ol class="post-list"> 맨 위에 새 카드(<li class="post-card">)를 추가하고,
+     sitemap.xml 에도 새 주소를 추가합니다.
+  4) 쿠팡 파트너스 링크가 들어간 글은 하단 .disclosure 문구를 정확히 그대로 넣습니다:
+     "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>%%TITLE%% | Hyum Picks</title>
+<meta name="description" content="%%META_DESCRIPTION%%">
+<link rel="canonical" href="https://252729rggz-hash.github.io/Hyum/picks/%%SLUG%%">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#faf7f1">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/picks.css">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Hyum Picks">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="%%TITLE%%">
+<meta property="og:description" content="%%DEK%%">
+<meta property="og:url" content="https://252729rggz-hash.github.io/Hyum/picks/%%SLUG%%">
+<meta property="og:image" content="https://252729rggz-hash.github.io/Hyum/picks/%%OG_IMAGE%%">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="%%TITLE%%">
+<meta property="article:published_time" content="%%ISO_TIME%%">
+<meta property="article:modified_time" content="%%ISO_TIME%%">
+<meta property="article:section" content="%%CATEGORY%%">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="%%TITLE%%">
+<meta name="twitter:description" content="%%DEK%%">
+<meta name="twitter:image" content="https://252729rggz-hash.github.io/Hyum/picks/%%OG_IMAGE%%">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "@id": "https://252729rggz-hash.github.io/Hyum/picks/%%SLUG%%#article",
+      "headline": "%%TITLE%%",
+      "description": "%%META_DESCRIPTION%%",
+      "image": ["https://252729rggz-hash.github.io/Hyum/picks/%%OG_IMAGE%%"],
+      "datePublished": "%%ISO_TIME%%",
+      "dateModified": "%%ISO_TIME%%",
+      "inLanguage": "ko-KR",
+      "articleSection": "%%CATEGORY%%",
+      "mainEntityOfPage": {"@type": "WebPage", "@id": "https://252729rggz-hash.github.io/Hyum/picks/%%SLUG%%"},
+      "author": {"@type": "Organization", "name": "Hyum Picks", "url": "https://252729rggz-hash.github.io/Hyum/picks/"},
+      "publisher": {"@type": "Organization", "name": "Hyum Picks", "url": "https://252729rggz-hash.github.io/Hyum/picks/"}
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Hyum Picks", "item": "https://252729rggz-hash.github.io/Hyum/picks/"},
+        {"@type": "ListItem", "position": 2, "name": "%%TITLE%%", "item": "https://252729rggz-hash.github.io/Hyum/picks/%%SLUG%%"}
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body class="article-page">
+
+<header class="site-header">
+  <div class="wrap inner">
+    <a class="brand" href="index.html" aria-label="Hyum Picks 홈">
+      <span class="brand-mark" aria-hidden="true">H</span>
+      <span>Hyum Picks<small>생활 비교 매거진</small></span>
+    </a>
+    <nav class="nav" aria-label="사이트 메뉴">
+      <a href="index.html">글 목록</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="crumb" aria-label="위치">
+    <a href="index.html">Hyum Picks</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <a href="index.html">비교 글</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span aria-current="page">%%SHORT_NAME%%</span>
+  </nav>
+
+  <article>
+
+    <header class="article-head">
+      <span class="article-cat">%%CATEGORY%%</span>
+      <h1 class="article-title">%%TITLE%%</h1>
+      <p class="article-dek">%%DEK%%</p>
+      <div class="article-meta">
+        <span>Hyum Picks</span>
+        <span class="dot" aria-hidden="true">·</span>
+        <time datetime="%%DATE%%">%%DATE_DOT%%</time>
+        <span class="dot" aria-hidden="true">·</span>
+        <span>읽는 데 약 %%READ_MIN%%분</span>
+        <span class="dot" aria-hidden="true">·</span>
+        <span>가격 기준일 %%DATE_DOT%%</span>
+      </div>
+    </header>
+
+    <figure class="article-figure">
+      <img src="%%OG_IMAGE%%" width="1200" height="630" alt="%%TITLE%%">
+    </figure>
+
+    <div class="article-body">
+
+      %%BODY%%
+
+      <div class="cta-card">
+        <p class="cta-label">COUPANG</p>
+        <p class="cta-title">%%CTA_TITLE%%</p>
+        <p class="cta-sub">%%CTA_SUB%%</p>
+        <a class="cta-btn" href="%%CTA_URL%%" target="_blank" rel="noopener sponsored nofollow">쿠팡에서 현재 가격 확인 →</a>
+        <p class="cta-note">이 링크를 통해 구매하시면 일정액의 수수료를 받을 수 있습니다.</p>
+      </div>
+
+      <div class="disclosure">
+        <strong>대가성 문구</strong>
+        이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+      </div>
+
+    </div>
+  </article>
+
+  <nav class="related" aria-label="다른 글">
+    <h2>다음에 읽을 글</h2>
+    <a href="%%REVIEW_URL%%">
+      <span class="r-cat">%%REVIEW_CATEGORY%%</span>
+      <div class="r-title">%%REVIEW_TITLE%%</div>
+    </a>
+  </nav>
+
+  <div class="back-row">
+    <a class="back-btn" href="index.html">← 글 목록으로</a>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Hyum Picks — 사기 전에 한 번 더 비교하는 생활 매거진.</p>
+    <p>가격·구성·재고는 기준일 이후 달라질 수 있습니다. 구매 전 판매 페이지에서 최종 가격을 확인하세요.</p>
+    <p class="copyright">© 2026 Hyum Picks</p>
+  </div>
+</footer>
+
+</body>
+</html>

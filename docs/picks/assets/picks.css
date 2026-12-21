@@ -561,6 +561,7 @@ img {
 .table-wrap--wide td { white-space: normal; }
 .table-wrap--wide thead th { white-space: nowrap; }
 .table-wrap--wide tbody th { min-width: 112px; }
+.table-wrap--wide td:nth-child(2) { white-space: nowrap; }
 
 /* ── 본문 보조 ─────────────────────────────── */
 

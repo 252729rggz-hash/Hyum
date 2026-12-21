@@ -563,6 +563,17 @@ img {
 .table-wrap--wide tbody th { min-width: 112px; }
 .table-wrap--wide td:nth-child(2) { white-space: nowrap; }
 
+.table-hint {
+  display: none;
+  margin: 14px 0 -8px;
+  color: var(--sub);
+  font-size: 0.78rem;
+}
+
+@media (max-width: 640px) {
+  .table-hint { display: block; }
+}
+
 /* ── 본문 보조 ─────────────────────────────── */
 
 .note {
